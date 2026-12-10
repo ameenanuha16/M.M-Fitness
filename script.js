@@ -350,11 +350,24 @@ $("editProfileBtn").addEventListener("click", () => {
 
 renderExercises();
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, async (user) => {
   currentUser = user;
+
   if (!user) {
-  showOnly(intro);
-  return;
+    showOnly(intro);
+    return;
+  }
+
+  const hasProfile = await loadMemberData(user);
+
+  if (hasProfile && memberProfile.name) {
+    showApp();
+    renderTasks();
+  } else {
+    $("profileName").value = memberProfile.name || "";
+    showOnly(onboarding);
+  }
+});
 }
  
   }
