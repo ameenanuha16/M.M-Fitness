@@ -479,3 +479,43 @@ h1 span,h2 span { color: var(--ice); }
   .intro-description { font-size: .83rem; }
 }
 
+/* FINAL INTRO DISPLAY FIX */
+.intro-screen {
+  display: block !important;
+  place-items: unset !important;
+}
+
+.intro-scene {
+  z-index: 1 !important;
+}
+
+.brand-object {
+  display: block !important;
+  z-index: 2 !important;
+  opacity: 1 !important;
+}
+
+.brand-metal {
+  display: flex !important;
+  color: #dce8ef !important;
+  -webkit-text-fill-color: transparent !important;
+  background: linear-gradient(145deg, #fff, #91aaba, #eaf7ff, #617786) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+}
+
+.intro-overlay {
+  display: flex !important;
+  z-index: 5 !important;
+  pointer-events: none;
+}
+
+.intro-enter {
+  display: flex !important;
+  background: #142737 !important;
+  color: #ffffff !important;
+  border: 1px solid #a9d9ee !important;
+  padding: 17px 20px !important;
+}
+
+
