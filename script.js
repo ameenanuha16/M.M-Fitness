@@ -1,1054 +1,1410 @@
 
-import { auth, db } from "./firebase-config.js";
-
 import {
+  onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+  signOut,
+  updateProfile,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+import { auth, db } from "./firebase-config.js";
+
 /* =========================================
-   MAIN APP VARIABLES
+   M.M FITNESS — MAIN APPLICATION
 ========================================= */
 
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 let currentUser = null;
 let profile = {};
-let workoutTotal = 0;
-let waterTotal = 0;
-let selectedWorkout = null;
-let todayKey = new Date().toISOString().slice(0, 10);
+let appData = {};
+let isRegistering = false;
+let activeWorkoutData = null;
+let reminderTimer = null;
+let lastReminderMinute = "";
+let waterToday = 0;
 
-const workouts = [
-  { name: "Full Body Starter", category: "Strength", level: "Beginner", duration: "20 min", description: "A gentle full-body routine to build a strong foundation." },
-  { name: "Upper Body Strength", category: "Strength", level: "Intermediate", duration: "30 min", description: "Build strength in your arms, shoulders and upper body." },
-  { name: "Lower Body Power", category: "Strength", level: "Intermediate", duration: "30 min", description: "Train your legs and glutes with a focused routine." },
-  { name: "Cardio Boost", category: "Cardio", level: "Beginner", duration: "15 min", description: "A simple cardio session to get your body moving." },
-  { name: "Core & Abs", category: "Strength", level: "Advanced", duration: "25 min", description: "A challenging core-focused workout." },
-  { name: "Stretch & Restore", category: "Flexibility", level: "Beginner", duration: "15 min", description: "Relax and improve your flexibility." },
-  { name: "Endurance Builder", category: "Cardio", level: "Advanced", duration: "35 min", description: "Build stamina with a progressive cardio session." },
-  { name: "Mobility Flow", category: "Flexibility", level: "Intermediate", duration: "20 min", description: "Improve your range of motion and mobility." }
+const todayKey = new Date().toISOString().slice(0, 10);
+
+const defaultData = {
+  timetable: null,
+  water: { date: todayKey, amount: 0, target: 2000 },
+  workoutHistory: [],
+  weightHistory: [],
+  cycle: null,
+  reminders: {
+    gym: false,
+    meals: false,
+    water: false,
+    start: "07:00",
+    end: "22:00",
+    interval: 60
+  }
+};
+
+/* =========================================
+   EXERCISE LIBRARY
+   ONE demonstration search link per exercise.
+========================================= */
+
+const exercises = [
+  {
+    name: "Bodyweight Squat",
+    category: "strength",
+    level: "Beginner",
+    description: "Stand with feet shoulder-width apart. Bend your knees and hips, then return to standing.",
+    sets: "3 sets × 10 repetitions",
+    query: "bodyweight squat proper form demonstration"
+  },
+  {
+    name: "Push-Up",
+    category: "strength",
+    level: "Beginner",
+    description: "Keep your body in a straight line. Lower your chest with control and push back up.",
+    sets: "3 sets × 8 repetitions",
+    query: "push up proper form demonstration beginner"
+  },
+  {
+    name: "Dumbbell Row",
+    category: "strength",
+    level: "Intermediate",
+    description: "Support your body, pull the dumbbell towards your hip and lower it slowly.",
+    sets: "3 sets × 10 repetitions",
+    query: "dumbbell bent over row proper form demonstration"
+  },
+  {
+    name: "Glute Bridge",
+    category: "strength",
+    level: "Beginner",
+    description: "Lie on your back, bend your knees and lift your hips gently while keeping your core steady.",
+    sets: "3 sets × 12 repetitions",
+    query: "glute bridge exercise proper form demonstration"
+  },
+  {
+    name: "Reverse Lunge",
+    category: "strength",
+    level: "Beginner",
+    description: "Step one foot backwards, bend both knees comfortably and return to standing.",
+    sets: "2 sets × 10 each side",
+    query: "reverse lunge proper form demonstration"
+  },
+  {
+    name: "Jumping Jacks",
+    category: "cardio",
+    level: "Beginner",
+    description: "Jump your feet apart while raising your arms, then return to the starting position.",
+    sets: "3 rounds × 30 seconds",
+    query: "jumping jacks exercise demonstration"
+  },
+  {
+    name: "March in Place",
+    category: "cardio",
+    level: "Beginner",
+    description: "March comfortably, lifting alternate knees while swinging your arms naturally.",
+    sets: "3 rounds × 45 seconds",
+    query: "march in place exercise demonstration"
+  },
+  {
+    name: "Mountain Climbers",
+    category: "cardio",
+    level: "Intermediate",
+    description: "From a plank position, alternate bringing your knees towards your chest.",
+    sets: "3 rounds × 20 seconds",
+    query: "mountain climbers proper form demonstration"
+  },
+  {
+    name: "Plank",
+    category: "abs",
+    level: "Beginner",
+    description: "Support yourself on your forearms and toes. Keep your body aligned and breathe normally.",
+    sets: "3 rounds × 20 seconds",
+    query: "forearm plank proper form demonstration"
+  },
+  {
+    name: "Dead Bug",
+    category: "abs",
+    level: "Beginner",
+    description: "Lie on your back and slowly extend opposite arm and leg while keeping your back supported.",
+    sets: "3 sets × 10 repetitions",
+    query: "dead bug core exercise proper form demonstration"
+  },
+  {
+    name: "Bicycle Crunch",
+    category: "abs",
+    level: "Intermediate",
+    description: "Lie on your back and alternate bringing opposite elbow and knee together without pulling your neck.",
+    sets: "2 sets × 12 repetitions",
+    query: "bicycle crunch proper form demonstration"
+  },
+  {
+    name: "Cat Cow Stretch",
+    category: "yoga",
+    level: "Beginner",
+    description: "On hands and knees, gently alternate arching and rounding your back with your breathing.",
+    sets: "8 slow repetitions",
+    query: "cat cow yoga stretch demonstration"
+  },
+  {
+    name: "Child's Pose",
+    category: "yoga",
+    level: "Beginner",
+    description: "Sit your hips towards your heels and stretch your arms forward as comfortably as possible.",
+    sets: "Hold for 30 seconds",
+    query: "child pose yoga demonstration"
+  },
+  {
+    name: "Downward Dog",
+    category: "yoga",
+    level: "Intermediate",
+    description: "From hands and knees, lift your hips and form an inverted V shape without forcing your heels down.",
+    sets: "Hold for 20 seconds",
+    query: "downward facing dog yoga pose demonstration"
+  },
+  {
+    name: "Standing Hamstring Stretch",
+    category: "flexibility",
+    level: "Beginner",
+    description: "Place one heel forward and gently hinge at your hips until you feel a comfortable stretch.",
+    sets: "Hold 20 seconds each side",
+    query: "standing hamstring stretch demonstration"
+  },
+  {
+    name: "Shoulder Stretch",
+    category: "flexibility",
+    level: "Beginner",
+    description: "Bring one arm across your chest and gently support it with your other arm.",
+    sets: "Hold 20 seconds each side",
+    query: "cross body shoulder stretch demonstration"
+  }
+];
+
+const workoutPlans = [
+  {
+    title: "Full Body Foundation",
+    category: "strength",
+    levels: ["Beginner", "Intermediate", "Advanced"],
+    goals: ["General fitness", "Strength", "Fat loss", "Lean gain"],
+    exerciseNames: ["Bodyweight Squat", "Push-Up", "Glute Bridge", "Plank"]
+  },
+  {
+    title: "Strength Builder",
+    category: "strength",
+    levels: ["Intermediate", "Advanced"],
+    goals: ["Muscle gain", "Bulk", "Lean gain", "Strength"],
+    exerciseNames: ["Bodyweight Squat", "Dumbbell Row", "Reverse Lunge", "Push-Up"]
+  },
+  {
+    title: "Cardio Starter",
+    category: "cardio",
+    levels: ["Beginner", "Intermediate", "Advanced"],
+    goals: ["Fat loss", "Cardio", "Endurance", "General fitness"],
+    exerciseNames: ["March in Place", "Jumping Jacks", "Mountain Climbers"]
+  },
+  {
+    title: "Core Strength",
+    category: "abs",
+    levels: ["Beginner", "Intermediate", "Advanced"],
+    goals: ["Abs", "Strength", "General fitness"],
+    exerciseNames: ["Plank", "Dead Bug", "Bicycle Crunch"]
+  },
+  {
+    title: "Yoga and Mobility",
+    category: "yoga",
+    levels: ["Beginner", "Intermediate", "Advanced"],
+    goals: ["Flexibility", "General fitness"],
+    exerciseNames: ["Cat Cow Stretch", "Child's Pose", "Downward Dog"]
+  },
+  {
+    title: "Flexibility Reset",
+    category: "flexibility",
+    levels: ["Beginner", "Intermediate", "Advanced"],
+    goals: ["Flexibility", "General fitness"],
+    exerciseNames: ["Standing Hamstring Stretch", "Shoulder Stretch", "Cat Cow Stretch"]
+  }
 ];
 
 /* =========================================
-   HELPER FUNCTIONS
+   GENERAL HELPERS
 ========================================= */
 
-function message(id, text, isError = false) {
-  const el = $(id);
+function showToast(message) {
+  const toast = $("toast");
+  if (!toast) return;
 
-  if (el) {
-    el.textContent = text;
-    el.style.color = isError ? "#ff9aab" : "#8de4ff";
-  }
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
 }
 
-function showScreen(id) {
-  ["intro", "authScreen", "onboardingScreen", "appScreen"].forEach(screen => {
-    const element = $(screen);
-    if (element) element.hidden = screen !== id;
-  });
+function setMessage(id, message, error = false) {
+  const element = $(id);
+  if (!element) return;
+
+  element.textContent = message;
+  element.style.color = error ? "#ff7e91" : "#70e0b0";
 }
 
-function showView(name) {
-  document.querySelectorAll(".content-view").forEach(view => {
-    view.hidden = true;
-  });
-
-  document.querySelectorAll(".nav-link").forEach(link => {
-    link.classList.toggle("active", link.dataset.view === name);
-  });
-
-  const view = $(name + "View");
-  if (view) view.hidden = false;
-
-  if ($("pageTitle")) {
-    $("pageTitle").textContent =
-      name.charAt(0).toUpperCase() + name.slice(1);
-  }
-
-  $("sidebar")?.classList.remove("open");
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-/* =========================================
-   3D INTRO PARTICLES
-========================================= */
-
-const introCanvas = $("introCanvas");
-const introCtx = introCanvas?.getContext("2d");
-
-let introWidth = 0;
-let introHeight = 0;
-let introParticles = [];
-let introPointer = {
-  x: -1000,
-  y: -1000,
-  active: false
-};
-let introRipples = [];
-
-function resizeIntro() {
-  if (!introCanvas || !introCtx) return;
-
-  const rect = introCanvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  introWidth = rect.width;
-  introHeight = rect.height;
-
-  introCanvas.width = introWidth * dpr;
-  introCanvas.height = introHeight * dpr;
-
-  introCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-  const count = Math.min(
-    150,
-    Math.floor(introWidth * introHeight / 6500)
-  );
-
-  introParticles = Array.from({ length: count }, () => ({
-    x: Math.random() * introWidth,
-    y: Math.random() * introHeight,
-    z: Math.random() * 900 + 100,
-    size: Math.random() * 2 + 0.5,
-    speed: Math.random() * 0.45 + 0.12,
-    vx: 0,
-    vy: 0
-  }));
+function localDateKey() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
-function drawIntro() {
-  if (!introCanvas || !introCtx) return;
-
-  if ($("intro")?.hidden) {
-    requestAnimationFrame(drawIntro);
-    return;
-  }
-
-  introCtx.clearRect(0, 0, introWidth, introHeight);
-
-  const centerX = introWidth / 2;
-  const centerY = introHeight / 2;
-
-  introParticles.forEach(p => {
-    const depth = 500 / (p.z + 150);
-
-    let x = centerX + (p.x - centerX) * depth;
-    let y = centerY + (p.y - centerY) * depth;
-
-    const dx = x - introPointer.x;
-    const dy = y - introPointer.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    if (introPointer.active && distance < 150 && distance > 0) {
-      const force = (150 - distance) / 150;
-
-      p.vx += (dx / distance) * force * 1.2;
-      p.vy += (dy / distance) * force * 1.2;
-    }
-
-    p.x += p.vx;
-    p.y += p.vy;
-
-    p.vx *= 0.94;
-    p.vy *= 0.94;
-
-    p.z -= p.speed;
-
-    if (p.z < 80) {
-      p.z = 1000;
-      p.x = Math.random() * introWidth;
-      p.y = Math.random() * introHeight;
-    }
-
-    const updatedDepth = 500 / (p.z + 150);
-
-    x = centerX + (p.x - centerX) * updatedDepth;
-    y = centerY + (p.y - centerY) * updatedDepth;
-
-    const radius = Math.max(0.5, p.size * updatedDepth * 2);
-
-    introCtx.beginPath();
-    introCtx.arc(x, y, radius, 0, Math.PI * 2);
-
-    introCtx.fillStyle =
-      `rgba(141,228,255,${Math.min(0.8, updatedDepth)})`;
-
-    introCtx.shadowBlur = 12;
-    introCtx.shadowColor = "#54cfff";
-    introCtx.fill();
-    introCtx.shadowBlur = 0;
-  });
-
-  introRipples = introRipples.filter(r => r.radius < 220);
-
-  introRipples.forEach(r => {
-    r.radius += 4;
-    r.opacity *= 0.96;
-
-    introCtx.beginPath();
-    introCtx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-
-    introCtx.strokeStyle =
-      `rgba(141,228,255,${r.opacity})`;
-
-    introCtx.lineWidth = 1.5;
-    introCtx.stroke();
-  });
-
-  requestAnimationFrame(drawIntro);
+function getTodayName() {
+  return new Intl.DateTimeFormat("en", {
+    weekday: "long"
+  }).format(new Date());
 }
 
-function moveIntroPointer(x, y) {
-  introPointer.x = x;
-  introPointer.y = y;
-  introPointer.active = true;
-
-  const content = document.querySelector(".intro-content");
-
-  if (content && introWidth && introHeight) {
-    const rotateY = ((x - introWidth / 2) / introWidth) * 8;
-    const rotateX = -((y - introHeight / 2) / introHeight) * 8;
-
-    content.style.transform =
-      `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-  }
+function getTimeString() {
+  return new Intl.DateTimeFormat("en", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(new Date());
 }
 
-if (introCanvas) {
-  introCanvas.addEventListener("pointermove", e => {
-    const rect = introCanvas.getBoundingClientRect();
-
-    moveIntroPointer(
-      e.clientX - rect.left,
-      e.clientY - rect.top
-    );
-  });
-
-  introCanvas.addEventListener("pointerdown", e => {
-    const rect = introCanvas.getBoundingClientRect();
-
-    introRipples.push({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      radius: 5,
-      opacity: 0.8
-    });
-  });
-
-  introCanvas.addEventListener("pointerleave", () => {
-    introPointer.active = false;
-
-    const content = document.querySelector(".intro-content");
-    if (content) content.style.transform = "";
-  });
-
-  window.addEventListener("resize", resizeIntro);
-
-  resizeIntro();
-  requestAnimationFrame(drawIntro);
+function getExercise(name) {
+  return exercises.find((item) => item.name === name);
 }
 
-/* =========================================
-   INTRO LOADING ANIMATION
-========================================= */
-
-function makeParticles() {
-  const area = $("particles");
-  if (!area) return;
-
-  area.innerHTML = "";
-
-  for (let i = 0; i < 45; i++) {
-    const p = document.createElement("span");
-
-    p.className = "particle";
-    p.style.left = Math.random() * 100 + "%";
-    p.style.top = Math.random() * 100 + "%";
-    p.style.animationDelay = Math.random() * 8 + "s";
-    p.style.animationDuration = (6 + Math.random() * 8) + "s";
-
-    area.appendChild(p);
-  }
-}
-
-function startIntro() {
-  let progress = 0;
-
-  const bar = $("loaderProgress");
-  const text = $("loadingText");
-  const enterButton = $("enterApp");
-
-  if (!bar || !text || !enterButton) return;
-
-  enterButton.hidden = true;
-  bar.style.width = "0%";
-
-  const timer = setInterval(() => {
-    progress = Math.min(progress + 2, 100);
-
-    bar.style.width = progress + "%";
-
-    if (progress >= 100) {
-      clearInterval(timer);
-
-      text.textContent = "YOUR EXPERIENCE IS READY";
-      enterButton.hidden = false;
-      enterButton.classList.add("intro-enter");
-    }
-  }, 75);
-}
-
-/* =========================================
-   ENTER APP
-========================================= */
-
-$("enterApp")?.addEventListener("click", () => {
-  if (currentUser) {
-    openUserApp();
-  } else {
-    showScreen("authScreen");
-  }
-});
-
-/* =========================================
-   LOGIN AND SIGNUP TABS
-========================================= */
-
-$("loginTab")?.addEventListener("click", () => {
-  $("loginForm").hidden = false;
-  $("signupForm").hidden = true;
-
-  $("loginTab").classList.add("active");
-  $("signupTab").classList.remove("active");
-});
-
-$("signupTab")?.addEventListener("click", () => {
-  $("loginForm").hidden = true;
-  $("signupForm").hidden = false;
-
-  $("signupTab").classList.add("active");
-  $("loginTab").classList.remove("active");
-});
-
-/* =========================================
-   SIGNUP
-========================================= */
-
-$("signupForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  message("signupMessage", "Creating your account...");
-
+function saveLocalData() {
   try {
-    const name = $("signupName").value.trim();
-    const email = $("signupEmail").value.trim();
-    const password = $("signupPassword").value;
-
-    const result = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
+    localStorage.setItem(
+      `mmFitness_${currentUser.uid}`,
+      JSON.stringify(appData)
     );
-
-    currentUser = result.user;
-
-    profile = {
-      name,
-      email,
-      createdAt: serverTimestamp(),
-      workoutTotal: 0,
-      waterTotal: 0,
-      waterDate: todayKey
-    };
-
-    await setDoc(doc(db, "users", currentUser.uid), profile);
-
-    showScreen("onboardingScreen");
-    $("onboardingName").value = name;
-
   } catch (error) {
-    message("signupMessage", error.message, true);
+    console.warn("Local storage unavailable", error);
   }
-});
+}
 
-/* =========================================
-   LOGIN
-========================================= */
-
-$("loginForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  message("loginMessage", "Signing in...");
-
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("loginEmail").value.trim(),
-      $("loginPassword").value
-    );
-
-  } catch (error) {
-    message("loginMessage", error.message, true);
-  }
-});
-
-/* =========================================
-   ONBOARDING GENDER SELECTION
-========================================= */
-
-document.querySelectorAll(".choice-card").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".choice-card").forEach(card => {
-      card.classList.remove("selected");
-    });
-
-    button.classList.add("selected");
-
-    if ($("selectedGender")) {
-      $("selectedGender").value = button.dataset.gender;
-    }
-  });
-});
-
-/* =========================================
-   SAVE ONBOARDING
-========================================= */
-
-$("onboardingForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  if (!$("selectedGender").value) {
-    message(
-      "onboardingMessage",
-      "Please choose Women or Men.",
-      true
-    );
-    return;
-  }
-
-  const data = {
-    ...profile,
-    name: $("onboardingName").value.trim(),
-    age: Number($("userAge").value),
-    height: Number($("userHeight").value),
-    weight: Number($("userWeight").value),
-    gender: $("selectedGender").value,
-    level: $("fitnessLevel").value,
-    goal: $("fitnessGoal").value,
-    equipment: $("equipment").value,
-    onboardingComplete: true,
-    workoutTotal: 0,
-    waterTotal: 0,
-    waterDate: todayKey
-  };
+async function saveCloudData() {
+  if (!currentUser) return;
 
   try {
     await setDoc(
       doc(db, "users", currentUser.uid),
-      data,
+      {
+        profile,
+        appData,
+        updatedAt: serverTimestamp()
+      },
       { merge: true }
     );
-
-    profile = data;
-    openUserApp();
-
   } catch (error) {
-    message("onboardingMessage", error.message, true);
+    console.error("Cloud save error:", error);
+    showToast("Could not sync to Firebase. Check your connection.");
+  }
+
+  saveLocalData();
+}
+
+function mergeDefaultData(saved = {}) {
+  return {
+    ...defaultData,
+    ...saved,
+    water: {
+      ...defaultData.water,
+      ...(saved.water || {})
+    },
+    reminders: {
+      ...defaultData.reminders,
+      ...(saved.reminders || {})
+    },
+    workoutHistory: saved.workoutHistory || [],
+    weightHistory: saved.weightHistory || []
+  };
+}
+
+/* =========================================
+   SCREEN CONTROL
+========================================= */
+
+function showScreen(screenId) {
+  [
+    "introScreen",
+    "authScreen",
+    "onboardingScreen",
+    "appScreen"
+  ].forEach((id) => {
+    $(id)?.classList.toggle("hidden", id !== screenId);
+  });
+}
+
+function showApp() {
+  showScreen("appScreen");
+  updateDashboard();
+  renderWorkouts();
+  renderVideos();
+  renderNutrition();
+  renderTimetable();
+  renderWater();
+  renderProgress();
+  fillProfileForm();
+  updateFitnessSpace();
+  updateCycleVisibility();
+  startReminderChecker();
+}
+
+function showAuth() {
+  showScreen("authScreen");
+}
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+function setAuthMode(registering) {
+  isRegistering = registering;
+
+  $("authTitle").textContent = registering ? "Create account" : "Sign in";
+  $("authSubtitle").textContent = registering
+    ? "Start your fitness journey."
+    : "Continue your fitness journey.";
+
+  $("authSubmit").textContent = registering ? "Create Account" : "Sign In";
+  $("authName").classList.toggle("hidden", !registering);
+  $("authNameLabel").classList.toggle("hidden", !registering);
+  $("authName").required = registering;
+
+  $("forgotPasswordBtn").classList.toggle("hidden", registering);
+  $("authSwitchText").textContent = registering
+    ? "Already have an account?"
+    : "Don't have an account?";
+
+  $("authToggleBtn").textContent = registering
+    ? "Sign in"
+    : "Create account";
+
+  setMessage("authMessage", "");
+}
+
+$("authToggleBtn")?.addEventListener("click", () => {
+  setAuthMode(!isRegistering);
+});
+
+$("authForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  const name = $("authName").value.trim();
+
+  $("authSubmit").disabled = true;
+  $("authSubmit").textContent = "Please wait...";
+
+  try {
+    if (isRegistering) {
+      if (!name) throw new Error("Please enter your full name.");
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(result.user, { displayName: name });
+
+      currentUser = result.user;
+      profile = { name };
+      appData = mergeDefaultData();
+
+      await saveCloudData();
+      showScreen("onboardingScreen");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (error) {
+    setMessage("authMessage", friendlyAuthError(error), true);
+  } finally {
+    $("authSubmit").disabled = false;
+    $("authSubmit").textContent = isRegistering ? "Create Account" : "Sign In";
+  }
+});
+
+function friendlyAuthError(error) {
+  const messages = {
+    "auth/email-already-in-use": "This email already has an account. Please sign in.",
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/weak-password": "Please choose a stronger password (at least 6 characters).",
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/user-not-found": "No account was found with this email.",
+    "auth/wrong-password": "The password is incorrect.",
+    "auth/too-many-requests": "Too many attempts. Please try again later."
+  };
+
+  return messages[error.code] || error.message || "Something went wrong.";
+}
+
+$("forgotPasswordBtn")?.addEventListener("click", async () => {
+  const email = $("authEmail").value.trim();
+
+  if (!email) {
+    setMessage("authMessage", "Enter your email address first.", true);
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    setMessage("authMessage", "Password reset email sent. Check your inbox.");
+  } catch (error) {
+    setMessage("authMessage", friendlyAuthError(error), true);
+  }
+});
+
+$("logoutBtn")?.addEventListener("click", async () => {
+  stopReminderChecker();
+  await signOut(auth);
+  showToast("You have signed out.");
+});
+
+/* =========================================
+   FIREBASE SESSION AND PROFILE LOADING
+========================================= */
+
+onAuthStateChanged(auth, async (user) => {
+  stopReminderChecker();
+  currentUser = user;
+
+  if (!user) {
+    profile = {};
+    appData = mergeDefaultData();
+    setAuthMode(false);
+    showAuth();
+    return;
+  }
+
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const snapshot = await getDoc(userRef);
+
+    if (snapshot.exists()) {
+      const cloudData = snapshot.data();
+      profile = cloudData.profile || {};
+      appData = mergeDefaultData(cloudData.appData || {});
+    } else {
+      profile = { name: user.displayName || "" };
+      appData = mergeDefaultData();
+    }
+
+    try {
+      const local = JSON.parse(
+        localStorage.getItem(`mmFitness_${user.uid}`) || "null"
+      );
+
+      if (local && !snapshot.exists()) {
+        appData = mergeDefaultData(local);
+      }
+    } catch (_) {}
+
+    if (appData.water.date !== localDateKey()) {
+      appData.water.date = localDateKey();
+      appData.water.amount = 0;
+    }
+
+    if (!profile.gender || !profile.goal) {
+      $("profileName").value = profile.name || user.displayName || "";
+      showScreen("onboardingScreen");
+    } else {
+      showApp();
+    }
+
+    await saveCloudData();
+  } catch (error) {
+    console.error(error);
+    showToast("Unable to load your profile. Please refresh.");
+    showAuth();
   }
 });
 
 /* =========================================
-   OPEN USER DASHBOARD
+   ONBOARDING
 ========================================= */
 
-async function openUserApp() {
-  if (!currentUser) return;
+document.querySelectorAll('input[name="gender"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    $("womenWellnessSection").classList.toggle(
+      "hidden",
+      radio.value !== "Women" || !radio.checked
+    );
+  });
+});
 
-  try {
-    const snap = await getDoc(doc(db, "users", currentUser.uid));
+$("onboardingForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-    profile = snap.exists() ? snap.data() : {};
+  const form = event.currentTarget;
+  const data = new FormData(form);
 
-    if (!profile.onboardingComplete) {
-      showScreen("onboardingScreen");
-      return;
-    }
+  const gender = data.get("gender");
+  const createPlan = data.get("createPlan");
 
-    workoutTotal = profile.workoutTotal || 0;
-
-    waterTotal =
-      profile.waterDate === todayKey
-        ? (profile.waterTotal || 0)
-        : 0;
-
-    if (profile.waterDate !== todayKey) {
-      await updateDoc(
-        doc(db, "users", currentUser.uid),
-        {
-          waterTotal: 0,
-          waterDate: todayKey
-        }
-      );
-    }
-
-    updateDashboard();
-    renderWorkouts();
-    fillProfile();
-
-    showScreen("appScreen");
-    showView("dashboard");
-
-  } catch (error) {
-    alert("Could not load your profile: " + error.message);
+  if (!gender || !createPlan) {
+    setMessage("onboardingMessage", "Please complete the required choices.", true);
+    return;
   }
-}
+
+  profile = {
+    name: $("profileName").value.trim(),
+    age: Number($("profileAge").value),
+    height: Number($("profileHeight").value),
+    weight: Number($("profileWeight").value),
+    gender,
+    goal: $("fitnessGoal").value,
+    level: $("fitnessLevel").value,
+    equipment: $("equipment").value,
+    activity: $("activityLevel").value,
+    trainingPreference: $("trainingPreference").value,
+    diet: $("dietPreference").value,
+    allergies: $("foodAllergies").value.trim(),
+    womenWellness: gender === "Women" ? $("womenWellness").value : "No",
+    womenCondition: gender === "Women" ? $("womenCondition").value : "None",
+    cyclePreference: gender === "Women" ? $("cyclePreference").value : "No",
+    createPlan,
+    createdAt: new Date().toISOString()
+  };
+
+  if (currentUser && profile.name) {
+    try {
+      await updateProfile(currentUser, { displayName: profile.name });
+    } catch (_) {}
+  }
+
+  appData = mergeDefaultData(appData);
+
+  if (createPlan === "yes") {
+    appData.planCreated = true;
+  } else {
+    appData.planCreated = false;
+  }
+
+  await saveCloudData();
+
+  setMessage("onboardingMessage", "Your profile has been saved!");
+  showApp();
+});
 
 /* =========================================
-   DASHBOARD
+   NAVIGATION
 ========================================= */
 
-function updateDashboard() {
-  const name = profile.name || "Champion";
-  const initial = name.charAt(0).toUpperCase();
+function navigateTo(sectionId) {
+  document.querySelectorAll(".content-section").forEach((section) => {
+    section.classList.toggle("active-section", section.id === sectionId);
+  });
 
-  $("welcomeName").textContent = name;
-  $("sidebarUserName").textContent = name;
-  $("sidebarUserGoal").textContent = profile.goal || "Your journey";
+  document.querySelectorAll(".nav-link").forEach((button) => {
+    button.classList.toggle(
+      "active",
+      button.dataset.section === sectionId
+    );
+  });
 
-  $("sidebarAvatar").textContent = initial;
-  $("topbarAvatar").textContent = initial;
-  $("profileAvatar").textContent = initial;
+  const activeButton = document.querySelector(
+    `.nav-link[data-section="${sectionId}"]`
+  );
 
-  $("workoutCount").textContent = workoutTotal;
-  $("progressWorkoutCount").textContent = workoutTotal;
+  $("pageTitle").textContent = activeButton
+    ? activeButton.textContent.replace(/^[^\w]+/, "").trim()
+    : "M.M FITNESS";
 
-  $("dashboardLevel").textContent = profile.level || "--";
-
-  $("dashboardWater").textContent = waterTotal + " ml";
-  $("trackerWaterAmount").textContent = waterTotal + " ml";
-  $("waterAmount").textContent = waterTotal;
-
-  const waterProgress = Math.min(100, waterTotal / 2000 * 100);
-
-  $("waterProgress").style.width = waterProgress + "%";
-  $("trackerWaterProgress").style.width = waterProgress + "%";
-
-  const bmi = profile.height && profile.weight
-    ? profile.weight / ((profile.height / 100) ** 2)
-    : null;
-
-  $("dashboardBMI").textContent = bmi ? bmi.toFixed(1) : "--";
-  $("progressBMI").textContent = bmi ? bmi.toFixed(1) : "--";
-
-  $("progressWeight").textContent =
-    profile.weight ? profile.weight + " kg" : "--";
-
-  $("bmiStatus").textContent =
-    bmi ? bmiCategory(bmi) : "Add your details";
-
-  if ($("todayDate")) {
-    $("todayDate").textContent = new Date().toLocaleDateString();
-  }
+  $("sidebar")?.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+document.querySelectorAll(".nav-link").forEach((button) => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.section);
+  });
+});
+
+document.querySelectorAll("[data-go]").forEach((button) => {
+  button.addEventListener("click", () => {
+    navigateTo(button.dataset.go);
+  });
+});
+
+$("menuToggle")?.addEventListener("click", () => {
+  $("sidebar")?.classList.toggle("open");
+});
+
+/* =========================================
+   PROFILE AND FITNESS SPACE
+========================================= */
+
+function updateFitnessSpace() {
+  const name = profile.name || "Champion";
+  const isWomen = profile.gender === "Women";
+
+  $("sidebarUserName").textContent = name;
+  $("sidebarUserSpace").textContent = `${profile.gender || "Fitness"}'s Space`;
+  $("sidebarAvatar").textContent = name.charAt(0).toUpperCase();
+  $("topbarAvatar").textContent = name.charAt(0).toUpperCase();
+  $("welcomeName").textContent = name;
+
+  $("fitnessSpaceTitle").textContent = isWomen
+    ? "Women's Fitness Space"
+    : "Men's Fitness Space";
+
+  $("fitnessSpaceDescription").textContent = isWomen
+    ? "Strength, movement and optional wellness education."
+    : "Strength, performance and fitness at your pace.";
+
+  $("fitnessHeroTitle").textContent = isWomen
+    ? "Build strength and confidence at your pace."
+    : "Build strength and performance at your pace.";
+
+  $("fitnessHeroDescription").textContent =
+    `Your current focus is ${profile.goal || "general fitness"}. Choose movement that feels suitable for you.`;
+
+  $("womenSpaceContent").classList.toggle("hidden", !isWomen);
+  $("menSpaceContent").classList.toggle("hidden", isWomen);
+
+  $("cycleNavLink").classList.toggle("hidden", !isWomen);
+  $("cycleSection").classList.toggle("hidden", !isWomen);
+
+  $("todayDate").textContent = new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(new Date());
+
+  $("dashboardGoal").textContent = profile.goal || "General fitness";
+  $("dashboardLevel").textContent = profile.level || "Beginner";
+}
+
+function updateCycleVisibility() {
+  const visible = profile.gender === "Women";
+  $("cycleNavLink").classList.toggle("hidden", !visible);
+}
+
+function fillProfileForm() {
+  $("editName").value = profile.name || "";
+  $("editAge").value = profile.age || "";
+  $("editHeight").value = profile.height || "";
+  $("editWeight").value = profile.weight || "";
+  $("editGoal").value = profile.goal || "General fitness";
+  $("editLevel").value = profile.level || "Beginner";
+}
+
+$("profileForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  profile.name = $("editName").value.trim();
+  profile.age = Number($("editAge").value);
+  profile.height = Number($("editHeight").value);
+  profile.weight = Number($("editWeight").value);
+  profile.goal = $("editGoal").value;
+  profile.level = $("editLevel").value;
+
+  try {
+    await updateProfile(currentUser, { displayName: profile.name });
+  } catch (_) {}
+
+  await saveCloudData();
+  updateFitnessSpace();
+  renderProgress();
+  setMessage("profileMessage", "Your profile has been updated.");
+});
 
 /* =========================================
    WORKOUT LIBRARY
 ========================================= */
 
-function renderWorkouts() {
-  const category = $("workoutCategory").value;
-  const level = $("workoutDifficulty").value;
+function getSuggestedPlans() {
+  const level = profile.level || "Beginner";
+  const goal = profile.goal || "General fitness";
 
-  const list = workouts.filter(workout =>
-    (category === "All" || workout.category === category) &&
-    (level === "All" || workout.level === level)
+  return workoutPlans.filter((plan) =>
+    plan.levels.includes(level) &&
+    (plan.goals.includes(goal) || goal === "General fitness")
   );
-
-  $("workoutLibrary").innerHTML = "";
-
-  list.forEach(workout => {
-    const card = document.createElement("article");
-    card.className = "workout-card";
-
-    const title = document.createElement("h3");
-    title.textContent = workout.name;
-
-    const desc = document.createElement("p");
-    desc.textContent = workout.description;
-
-    const meta = document.createElement("p");
-    meta.textContent =
-      workout.category + " · " +
-      workout.level + " · " +
-      workout.duration;
-
-    const button = document.createElement("button");
-    button.className = "primary-btn";
-    button.textContent = "View workout";
-
-    button.addEventListener("click", () => {
-      selectWorkout(workout);
-    });
-
-    card.append(title, desc, meta, button);
-    $("workoutLibrary").appendChild(card);
-  });
 }
 
-function selectWorkout(workout) {
-  selectedWorkout = workout;
+function renderWorkouts() {
+  const container = $("workoutLibrary");
+  if (!container) return;
 
-  $("activeWorkout").hidden = false;
-  $("activeWorkoutTitle").textContent = workout.name;
+  const category = $("workoutCategory").value;
+  const difficulty = $("workoutDifficulty").value;
 
-  $("activeWorkoutDetails").textContent =
-    workout.description +
-    " Duration: " + workout.duration +
-    ". Follow a pace that feels comfortable and stop if you feel pain.";
+  const suggested = getSuggestedPlans();
+  const plans = suggested.length ? suggested : workoutPlans;
 
-  $("activeWorkout").scrollIntoView({
-    behavior: "smooth",
-    block: "center"
+  const filtered = plans.filter((plan) => {
+    const categoryMatch = category === "all" || plan.category === category;
+    const difficultyMatch = difficulty === "all" ||
+      plan.levels.includes(difficulty);
+
+    return categoryMatch && difficultyMatch;
+  });
+
+  container.innerHTML = filtered.map((plan) => `
+    <article class="workout-card">
+      <span class="workout-tag">${safeText(plan.category)}</span>
+      <h3>${safeText(plan.title)}</h3>
+      <p>${plan.exerciseNames.length} exercises selected for your session.</p>
+      <p class="form-note">Suggested level: ${safeText(profile.level || "Beginner")}</p>
+      <button class="primary-btn" type="button" data-workout="${safeText(plan.title)}">
+        View Workout
+      </button>
+    </article>
+  `).join("") || "<p>No workouts match these filters. Try another selection.</p>";
+
+  container.querySelectorAll("[data-workout]").forEach((button) => {
+    button.addEventListener("click", () => {
+      openWorkout(button.dataset.workout);
+    });
   });
 }
 
 $("workoutCategory")?.addEventListener("change", renderWorkouts);
 $("workoutDifficulty")?.addEventListener("change", renderWorkouts);
 
-$("closeWorkout")?.addEventListener("click", () => {
-  $("activeWorkout").hidden = true;
+function openWorkout(title) {
+  const plan = workoutPlans.find((item) => item.title === title);
+  if (!plan) return;
+
+  activeWorkoutData = plan;
+
+  $("activeWorkoutTitle").textContent = plan.title;
+
+  $("activeWorkoutExercises").innerHTML = plan.exerciseNames.map((name) => {
+    const exercise = getExercise(name);
+
+    return `
+      <article class="exercise-item">
+        <h4>${safeText(exercise.name)}</h4>
+        <p>${safeText(exercise.description)}</p>
+        <p><strong>${safeText(exercise.sets)}</strong></p>
+        <button class="text-btn" type="button" data-video="${safeText(exercise.name)}">
+          View its one demonstration video →
+        </button>
+      </article>
+    `;
+  }).join("");
+
+  $("activeWorkout").classList.remove("hidden");
+
+  $("activeWorkoutExercises").querySelectorAll("[data-video]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const name = button.dataset.video;
+      navigateTo("videosSection");
+      document.querySelector(`[data-exercise="${CSS.escape(name)}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
+  $("activeWorkout").scrollIntoView({ behavior: "smooth" });
+}
+
+$("closeWorkoutBtn")?.addEventListener("click", () => {
+  $("activeWorkout").classList.add("hidden");
+});
+
+$("completeWorkoutBtn")?.addEventListener("click", async () => {
+  if (!activeWorkoutData) return;
+
+  appData.workoutHistory.unshift({
+    title: activeWorkoutData.title,
+    date: new Date().toISOString(),
+    category: activeWorkoutData.category
+  });
+
+  await saveCloudData();
+  renderProgress();
+  updateDashboard();
+
+  $("activeWorkout").classList.add("hidden");
+  activeWorkoutData = null;
+
+  showToast("Workout completed. Great job!");
 });
 
 /* =========================================
-   COMPLETE WORKOUT
+   ONE VIDEO LINK PER EXERCISE
 ========================================= */
 
-$("completeWorkoutBtn")?.addEventListener("click", async () => {
-  if (!selectedWorkout || !currentUser) return;
+function renderVideos() {
+  const container = $("videoLibrary");
+  if (!container) return;
 
-  workoutTotal++;
+  container.innerHTML = exercises.map((exercise) => {
+    const videoSearchUrl =
+      "https://www.youtube.com/results?search_query=" +
+      encodeURIComponent(exercise.query);
 
-  const history = profile.workoutHistory || [];
+    return `
+      <article class="video-card" data-exercise="${safeText(exercise.name)}">
+        <div class="video-card-content">
+          <span class="workout-tag">${safeText(exercise.category)}</span>
+          <h3>${safeText(exercise.name)}</h3>
+          <p>${safeText(exercise.description)}</p>
+          <p class="form-note">${safeText(exercise.sets)}</p>
+          <a class="primary-btn video-open-link"
+             href="${videoSearchUrl}"
+             target="_blank"
+             rel="noopener noreferrer">
+            Open one demonstration search
+          </a>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
 
-  history.unshift({
-    name: selectedWorkout.name,
-    date: new Date().toLocaleDateString()
+/* =========================================
+   TIMETABLE
+========================================= */
+
+$("timetableForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const days = [...document.querySelectorAll('input[name="gymDays"]:checked')]
+    .map((input) => input.value);
+
+  if (!days.length) {
+    showToast("Please select at least one training day.");
+    return;
+  }
+
+  appData.timetable = {
+    days,
+    time: $("gymTime").value,
+    duration: $("gymDuration").value
+  };
+
+  await saveCloudData();
+  renderTimetable();
+  updateDashboard();
+  showToast("Your gym timetable has been saved.");
+});
+
+function renderTimetable() {
+  const container = $("savedTimetable");
+  if (!container) return;
+
+  const schedule = appData.timetable;
+
+  if (!schedule) {
+    container.innerHTML = "<p>No timetable saved yet.</p>";
+    return;
+  }
+
+  container.innerHTML = `
+    <h3>Your saved training schedule</h3>
+    <p><strong>Days:</strong> ${schedule.days.map(safeText).join(", ")}</p>
+    <p><strong>Time:</strong> ${safeText(schedule.time)}</p>
+    <p><strong>Duration:</strong> ${safeText(schedule.duration)} minutes</p>
+  `;
+
+  document.querySelectorAll('input[name="gymDays"]').forEach((input) => {
+    input.checked = schedule.days.includes(input.value);
   });
 
-  profile.workoutHistory = history;
-  profile.workoutTotal = workoutTotal;
+  $("gymTime").value = schedule.time;
+  $("gymDuration").value = schedule.duration;
+}
 
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        workoutTotal,
-        workoutHistory: history
-      }
-    );
+function updateDashboard() {
+  const schedule = appData.timetable;
+  const today = getTodayName();
 
-    $("workoutHistory").innerHTML = "";
+  const todaysSchedule = schedule?.days?.includes(today);
 
-    history.forEach(item => {
-      const p = document.createElement("p");
-      p.textContent = item.date + " — " + item.name;
-      $("workoutHistory").appendChild(p);
-    });
+  $("todayWorkout").textContent = todaysSchedule
+    ? `Gym at ${schedule.time}`
+    : "Not scheduled";
 
-    $("todayWorkoutList").textContent =
-      "Completed: " + selectedWorkout.name;
+  const dashboardSchedule = $("dashboardSchedule");
 
-    updateDashboard();
+  if (todaysSchedule) {
+    dashboardSchedule.innerHTML = `
+      <p><strong>${today}</strong></p>
+      <p>Training time: ${safeText(schedule.time)}</p>
+      <p>Duration: ${safeText(schedule.duration)} minutes</p>
+    `;
+  } else {
+    dashboardSchedule.innerHTML =
+      "<p>No workout scheduled for today. Enjoy your rest or gentle movement.</p>";
+  }
 
-    $("activeWorkout").hidden = true;
+  $("dashboardWater").textContent = `${appData.water.amount} ml`;
+}
 
-    alert("Workout completed. Great work!");
+/* =========================================
+   NUTRITION PLANNER
+========================================= */
 
-  } catch (error) {
-    workoutTotal--;
-    alert(error.message);
+function renderNutrition() {
+  const diet = profile.diet || "Vegetarian";
+  const goal = profile.goal || "General fitness";
+
+  $("nutritionPreferenceText").textContent =
+    `Food preference: ${diet}. Allergies or restrictions: ${profile.allergies || "Not specified"}.`;
+
+  $("nutritionGoalText").textContent =
+    `Your selected fitness goal: ${goal}.`;
+
+  const meals = {
+    Vegetarian: {
+      breakfast: "Oats with milk or curd, fruit and nuts.",
+      lunch: "Rice or roti, dal, vegetables and curd.",
+      snack: "Fruit, roasted chana or yoghurt.",
+      dinner: "Roti, paneer or dal and cooked vegetables.",
+      pre: "Banana, toast or oats before exercise.",
+      post: "Dal, paneer, curd or milk with a balanced meal.",
+      protein: "Vegetarian protein sources include dal, beans, chickpeas, paneer, milk, curd, tofu, soy foods and nuts."
+    },
+    "Non-vegetarian": {
+      breakfast: "Eggs with wholegrain toast and fruit.",
+      lunch: "Rice or roti, chicken or fish, vegetables and curd.",
+      snack: "Fruit, yoghurt or boiled eggs.",
+      dinner: "Fish, chicken or eggs with vegetables and rice or roti.",
+      pre: "Banana, toast or oats before exercise.",
+      post: "Eggs, fish, chicken or curd with carbohydrates.",
+      protein: "Protein food options include eggs, fish, chicken, milk, curd, dal, beans and chickpeas."
+    },
+    Eggetarian: {
+      breakfast: "Eggs, wholegrain toast and fruit.",
+      lunch: "Rice or roti, dal, vegetables and curd.",
+      snack: "Fruit, yoghurt or boiled eggs.",
+      dinner: "Egg curry, dal or paneer with vegetables and roti.",
+      pre: "Banana, toast or oats before exercise.",
+      post: "Eggs, paneer, dal or curd with a balanced meal.",
+      protein: "Try eggs, dairy, dal, beans, chickpeas, paneer and tofu."
+    },
+    Vegan: {
+      breakfast: "Oats with fortified soy milk, fruit and nuts.",
+      lunch: "Rice or roti, dal, chickpeas and vegetables.",
+      snack: "Fruit, roasted chana or soy yoghurt.",
+      dinner: "Tofu, beans or lentils with vegetables and rice.",
+      pre: "Banana, toast or oats before exercise.",
+      post: "Tofu, soy foods, beans or lentils with carbohydrates.",
+      protein: "Vegan protein sources include tofu, tempeh, soy foods, beans, lentils, chickpeas, peas, nuts and seeds."
+    }
+  };
+
+  const choice = meals[diet] || meals.Vegetarian;
+
+  $("breakfastSuggestion").textContent = choice.breakfast;
+  $("lunchSuggestion").textContent = choice.lunch;
+  $("snackSuggestion").textContent = choice.snack;
+  $("dinnerSuggestion").textContent = choice.dinner;
+  $("preWorkoutFood").innerHTML = `<p>${safeText(choice.pre)}</p>`;
+  $("postWorkoutFood").innerHTML = `<p>${safeText(choice.post)}</p>`;
+  $("proteinSuggestion").textContent = choice.protein;
+}
+
+/* =========================================
+   REMINDERS AND BROWSER NOTIFICATIONS
+========================================= */
+
+$("notificationPermissionBtn")?.addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    setMessage("reminderStatus", "This browser does not support notifications.", true);
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === "granted") {
+    setMessage("reminderStatus", "Notifications enabled. Save your reminder settings.");
+    showToast("Browser notifications enabled.");
+  } else {
+    setMessage("reminderStatus", "Notifications were not enabled. Check browser permissions.", true);
   }
 });
+
+$("reminderForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  appData.reminders = {
+    gym: $("gymReminder").checked,
+    meals: $("mealReminder").checked,
+    water: $("waterReminder").checked,
+    start: $("reminderStart").value,
+    end: $("reminderEnd").value,
+    interval: Number($("waterInterval").value)
+  };
+
+  await saveCloudData();
+  startReminderChecker();
+
+  setMessage("reminderStatus", "Your reminder settings have been saved.");
+});
+
+function loadReminderSettings() {
+  const settings = appData.reminders;
+
+  $("gymReminder").checked = settings.gym;
+  $("mealReminder").checked = settings.meals;
+  $("waterReminder").checked = settings.water;
+  $("reminderStart").value = settings.start;
+  $("reminderEnd").value = settings.end;
+  $("waterInterval").value = String(settings.interval);
+}
+
+function notifyUser(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") {
+    return;
+  }
+
+  try {
+    new Notification(title, {
+      body,
+      icon: "./favicon.ico"
+    });
+  } catch (error) {
+    console.warn("Notification unavailable", error);
+  }
+}
+
+function isWithinReminderHours(now) {
+  const current = now.getHours() * 60 + now.getMinutes();
+  const [startHour, startMinute] = appData.reminders.start.split(":").map(Number);
+  const [endHour, endMinute] = appData.reminders.end.split(":").map(Number);
+
+  const start = startHour * 60 + startMinute;
+  const end = endHour * 60 + endMinute;
+
+  return current >= start && current <= end;
+}
+
+function startReminderChecker() {
+  stopReminderChecker();
+
+  loadReminderSettings();
+
+  reminderTimer = setInterval(() => {
+    const now = new Date();
+    const time = getTimeString();
+    const minuteKey = `${localDateKey()}-${time}`;
+
+    if (minuteKey === lastReminderMinute) return;
+    if (!isWithinReminderHours(now)) return;
+
+    lastReminderMinute = minuteKey;
+
+    const settings = appData.reminders;
+
+    if (
+      settings.gym &&
+      appData.timetable &&
+      appData.timetable.days.includes(getTodayName()) &&
+      appData.timetable.time === time
+    ) {
+      notifyUser("M.M FITNESS — Gym time", "Your scheduled workout is coming up.");
+    }
+
+    if (settings.meals) {
+      const mealTimes = {
+        "07:30": "Breakfast time",
+        "13:00": "Lunch time",
+        "16:30": "Evening snack time",
+        "20:00": "Dinner time"
+      };
+
+      if (mealTimes[time]) {
+        notifyUser("M.M FITNESS — Meal reminder", mealTimes[time]);
+      }
+    }
+
+    if (
+      settings.water &&
+      now.getMinutes() === 0 &&
+      now.getHours() % Math.max(1, Math.round(settings.interval / 60)) === 0
+    ) {
+      notifyUser("M.M FITNESS — Hydration", "Take a moment to drink water if you need it.");
+    }
+  }, 15000);
+}
+
+function stopReminderChecker() {
+  if (reminderTimer) {
+    clearInterval(reminderTimer);
+    reminderTimer = null;
+  }
+}
 
 /* =========================================
    WATER TRACKER
 ========================================= */
 
-async function addWater(amount) {
-  if (!currentUser) return;
-
-  waterTotal += amount;
-
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        waterTotal,
-        waterDate: todayKey
-      }
-    );
-
-    updateDashboard();
-
-  } catch (error) {
-    waterTotal -= amount;
-    alert(error.message);
+function ensureTodayWater() {
+  if (appData.water.date !== localDateKey()) {
+    appData.water.date = localDateKey();
+    appData.water.amount = 0;
   }
 }
 
-document.querySelectorAll(".water-add-btn").forEach(button => {
+async function addWater(amount) {
+  ensureTodayWater();
+
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value <= 0 || value > 3000) {
+    showToast("Enter a valid water amount.");
+    return;
+  }
+
+  appData.water.amount += value;
+  await saveCloudData();
+  renderWater();
+  renderProgress();
+  updateDashboard();
+}
+
+document.querySelectorAll("[data-water]").forEach((button) => {
   button.addEventListener("click", () => {
     addWater(Number(button.dataset.water));
   });
 });
 
-$("quickWaterBtn")?.addEventListener("click", () => {
-  addWater(250);
+$("addCustomWater")?.addEventListener("click", () => {
+  const amount = Number($("customWater").value);
+
+  if (!amount) {
+    showToast("Enter an amount in ml.");
+    return;
+  }
+
+  addWater(amount);
+  $("customWater").value = "";
+});
+
+$("saveWaterTarget")?.addEventListener("click", async () => {
+  const target = Number($("waterTarget").value);
+
+  if (target < 250 || target > 6000) {
+    showToast("Choose a target between 250 and 6000 ml.");
+    return;
+  }
+
+  appData.water.target = target;
+  await saveCloudData();
+  renderWater();
+  showToast("Water target updated.");
 });
 
 $("resetWaterBtn")?.addEventListener("click", async () => {
-  if (!currentUser) return;
+  if (!confirm("Reset today's water intake?")) return;
 
-  waterTotal = 0;
+  appData.water.amount = 0;
+  appData.water.date = localDateKey();
 
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      {
-        waterTotal: 0,
-        waterDate: todayKey
-      }
-    );
+  await saveCloudData();
+  renderWater();
+  renderProgress();
+  updateDashboard();
+});
 
-    updateDashboard();
+function renderWater() {
+  ensureTodayWater();
 
-  } catch (error) {
-    alert(error.message);
+  const amount = appData.water.amount;
+  const target = appData.water.target;
+  const percentage = Math.min(100, Math.round((amount / target) * 100));
+
+  $("waterAmount").textContent = `${amount} ml`;
+  $("waterTargetText").textContent = `Daily target: ${target} ml`;
+  $("waterPercentage").textContent = `${percentage}%`;
+  $("waterProgressBar").style.width = `${percentage}%`;
+  $("waterTarget").value = target;
+  $("dashboardWater").textContent = `${amount} ml`;
+}
+
+/* =========================================
+   PROGRESS AND WEIGHT HISTORY
+========================================= */
+
+function renderProgress() {
+  $("completedWorkoutCount").textContent =
+    appData.workoutHistory.length;
+
+  $("progressWeight").textContent =
+    `${profile.weight || "--"} kg`;
+
+  $("progressWater").textContent =
+    `${appData.water.amount} ml`;
+
+  const weightHistory = $("weightHistory");
+  const workoutHistory = $("workoutHistory");
+
+  weightHistory.innerHTML = appData.weightHistory.length
+    ? appData.weightHistory.map((entry) => `
+        <div>
+          <strong>${safeText(entry.weight)} kg</strong>
+          <small>${safeText(new Date(entry.date).toLocaleDateString())}</small>
+        </div>
+      `).join("")
+    : "<p>No weight entries recorded yet.</p>";
+
+  workoutHistory.innerHTML = appData.workoutHistory.length
+    ? appData.workoutHistory.slice(0, 20).map((entry) => `
+        <div>
+          <strong>${safeText(entry.title)}</strong>
+          <small>${safeText(new Date(entry.date).toLocaleString())}</small>
+        </div>
+      `).join("")
+    : "<p>Your completed workouts will appear here.</p>";
+}
+
+$("weightForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const weight = Number($("newWeight").value);
+
+  if (weight < 20 || weight > 350) {
+    showToast("Enter a valid weight.");
+    return;
   }
+
+  profile.weight = weight;
+
+  appData.weightHistory.unshift({
+    weight,
+    date: new Date().toISOString()
+  });
+
+  await saveCloudData();
+
+  $("newWeight").value = "";
+  renderProgress();
+  fillProfileForm();
+  showToast("Weight entry saved.");
 });
 
 /* =========================================
    BMI CALCULATOR
 ========================================= */
 
-function bmiCategory(bmi) {
-  if (bmi < 18.5) return "Below the usual adult range";
-  if (bmi < 25) return "Within the usual adult range";
-  if (bmi < 30) return "Above the usual adult range";
+$("bmiForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-  return "High BMI range";
-}
-
-$("bmiForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const height = Number($("bmiHeight").value);
+  const height = Number($("bmiHeight").value) / 100;
   const weight = Number($("bmiWeight").value);
 
-  if (height <= 0 || weight <= 0 || !currentUser) return;
-
-  const bmi = weight / ((height / 100) ** 2);
-
-  $("bmiResult").textContent = bmi.toFixed(1);
-  $("bmiCategory").textContent = bmiCategory(bmi);
-
-  $("bmiDescription").textContent =
-    "BMI is a screening measure, not a diagnosis. It does not account for every aspect of health or body composition.";
-
-  profile.height = height;
-  profile.weight = weight;
-
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      { height, weight }
-    );
-
-    updateDashboard();
-
-  } catch (error) {
-    alert(error.message);
-  }
-});
-
-/* =========================================
-   PERIOD TRACKER
-========================================= */
-
-$("cycleForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const start = $("periodStart").value;
-  const end = $("periodEnd").value;
-  const length = Number($("cycleLength").value);
-
-  if (!start || !end || !length || !currentUser) return;
-
-  if (end < start) {
-    $("cycleStatus").textContent =
-      "End date must be after start date.";
+  if (!height || !weight || height <= 0) {
+    showToast("Enter valid height and weight.");
     return;
   }
 
-  const next = new Date(start + "T12:00:00");
-  next.setDate(next.getDate() + length);
+  const bmi = weight / (height * height);
 
-  const cycle = {
-    start,
-    end,
-    length,
-    nextDate: next.toISOString().slice(0, 10)
-  };
+  let category = "Within the adult reference range";
 
-  profile.cycle = cycle;
+  if (bmi < 18.5) category = "Below the adult reference range";
+  else if (bmi >= 25 && bmi < 30) category = "Above the adult reference range";
+  else if (bmi >= 30) category = "Higher adult BMI range";
 
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      { cycle }
-    );
-
-    $("cycleStatus").textContent =
-      "Your cycle details have been saved.";
-
-    $("cycleNextDate").textContent =
-      "Estimated next period: " + cycle.nextDate;
-
-    $("cycleHistory").textContent =
-      "Last recorded period: " + start + " to " + end;
-
-  } catch (error) {
-    alert(error.message);
-  }
+  $("bmiValue").textContent = bmi.toFixed(1);
+  $("bmiCategory").textContent = category;
+  $("bmiResult").classList.remove("hidden");
 });
 
 /* =========================================
-   PROFILE
+   CYCLE WELLNESS
 ========================================= */
 
-function fillProfile() {
-  $("profileDisplayName").textContent = profile.name || "";
-  $("profileDisplayEmail").textContent = currentUser?.email || "";
+$("cycleForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
 
-  $("profileName").value = profile.name || "";
-  $("profileAge").value = profile.age || "";
-  $("profileHeight").value = profile.height || "";
-  $("profileWeight").value = profile.weight || "";
-  $("profileGoal").value = profile.goal || "";
-  $("profileLevel").value = profile.level || "";
+  if (profile.gender !== "Women") return;
 
-  const history = profile.workoutHistory || [];
+  const start = $("periodStart").value;
+  const end = $("periodEnd").value;
 
-  $("workoutHistory").innerHTML = "";
-
-  if (!history.length) {
-    $("workoutHistory").textContent =
-      "No workouts completed yet.";
+  if (!start || !end) {
+    showToast("Please enter both dates.");
+    return;
   }
 
-  history.forEach(item => {
-    const p = document.createElement("p");
-    p.textContent = item.date + " — " + item.name;
-    $("workoutHistory").appendChild(p);
-  });
-
-  if (profile.cycle) {
-    $("cycleStatus").textContent =
-      "Your cycle details have been saved.";
-
-    $("cycleNextDate").textContent =
-      "Estimated next period: " + profile.cycle.nextDate;
-
-    $("cycleHistory").textContent =
-      "Last recorded period: " +
-      profile.cycle.start + " to " + profile.cycle.end;
+  if (end < start) {
+    showToast("The end date cannot be before the start date.");
+    return;
   }
-}
 
-$("profileForm")?.addEventListener("submit", async e => {
-  e.preventDefault();
+  appData.cycle = { start, end };
 
-  if (!currentUser) return;
+  await saveCloudData();
 
-  const updates = {
-    name: $("profileName").value.trim(),
-    age: Number($("profileAge").value),
-    height: Number($("profileHeight").value),
-    weight: Number($("profileWeight").value),
-    goal: $("profileGoal").value.trim(),
-    level: $("profileLevel").value.trim()
-  };
+  $("cycleResult").textContent =
+    `Your dates were saved: ${start} to ${end}. Cycle predictions are not provided by this tracker.`;
 
-  try {
-    await updateDoc(
-      doc(db, "users", currentUser.uid),
-      updates
-    );
+  showToast("Cycle details saved privately to your account.");
+});
 
-    profile = { ...profile, ...updates };
-
-    updateDashboard();
-    fillProfile();
-
-    message("profileMessage", "Profile saved successfully.");
-
-  } catch (error) {
-    message("profileMessage", error.message, true);
-  }
+$("cycleRestDayBtn")?.addEventListener("click", () => {
+  showToast("Rest day selected. Gentle movement or rest is okay.");
 });
 
 /* =========================================
    FITNESS ASSISTANT
+   No fake AI responses or exposed API keys.
 ========================================= */
 
-$("aiChatForm")?.addEventListener("submit", e => {
-  e.preventDefault();
+$("chatForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
 
-  const input = $("aiMessageInput");
-  const question = input.value.trim();
+  const input = $("chatInput");
+  const message = input.value.trim();
 
-  if (!question) return;
+  if (!message) return;
 
-  addChat(question, "user");
+  const chat = $("chatMessages");
 
-  const q = question.toLowerCase();
+  const userMessage = document.createElement("div");
+  userMessage.className = "chat-message user-message";
+  userMessage.textContent = message;
+  chat.appendChild(userMessage);
 
-  let answer =
-    "Try to build a consistent routine, get enough rest, and choose activities that suit your current fitness level.";
+  const response = document.createElement("div");
+  response.className = "chat-message bot-message";
+  response.textContent =
+    "Thanks for your question! The live AI assistant needs a secure server connection that has not been configured yet. You can use the workout library, nutrition planner and profile tools in the meantime. For medical or injury concerns, please contact a qualified professional.";
 
-  if (q.includes("water")) {
-    answer =
-      "Keep a water bottle nearby and drink regularly throughout the day. Your needs vary with activity, climate and health.";
-  } else if (q.includes("beginner")) {
-    answer =
-      "Start with manageable sessions, focus on correct form, and allow recovery days between challenging workouts.";
-  } else if (q.includes("weight") || q.includes("fat")) {
-    answer =
-      "Sustainable habits matter: balanced meals, enjoyable activity, sleep and consistency. Avoid crash diets.";
-  } else if (q.includes("muscle")) {
-    answer =
-      "Progressive resistance training, adequate recovery and balanced nutrition support muscle development.";
-  } else if (q.includes("pcos") || q.includes("pcod")) {
-    answer =
-      "Gentle movement and strength training may support general wellbeing. For PCOS/PCOD-specific advice, consult a qualified healthcare professional.";
-  }
-
-  setTimeout(() => addChat(answer, "bot"), 350);
-
+  chat.appendChild(response);
   input.value = "";
-});
-
-function addChat(text, type) {
-  const bubble = document.createElement("div");
-
-  bubble.className =
-    "chat-message" + (type === "user" ? " user" : "");
-
-  bubble.textContent = text;
-
-  $("aiChatMessages").appendChild(bubble);
-
-  $("aiChatMessages").scrollTop =
-    $("aiChatMessages").scrollHeight;
-}
-
-/* =========================================
-   NAVIGATION
-========================================= */
-
-document.querySelectorAll(".nav-link").forEach(button => {
-  button.addEventListener("click", () => {
-    showView(button.dataset.view);
-  });
-});
-
-$("menuToggle")?.addEventListener("click", () => {
-  $("sidebar").classList.toggle("open");
-});
-
-$("logoutBtn")?.addEventListener("click", async () => {
-  await signOut(auth);
+  chat.scrollTop = chat.scrollHeight;
 });
 
 /* =========================================
-   FIREBASE AUTH STATE
+   STARTUP
 ========================================= */
 
-onAuthStateChanged(auth, async user => {
-  currentUser = user;
+setAuthMode(false);
 
-  if (user) {
-    try {
-      const snap = await getDoc(doc(db, "users", user.uid));
+if ($("introScreen")) {
+  setTimeout(() => {
+    $("introScreen").classList.add("hidden");
 
-      if (snap.exists()) {
-        profile = snap.data();
-
-        if (profile.onboardingComplete) {
-          await openUserApp();
-        } else {
-          $("onboardingName").value = profile.name || "";
-          showScreen("onboardingScreen");
-        }
-
-      } else {
-        profile = {
-          name: user.email.split("@")[0],
-          email: user.email
-        };
-
-        await setDoc(
-          doc(db, "users", user.uid),
-          profile
-        );
-
-        $("onboardingName").value = profile.name;
-        showScreen("onboardingScreen");
-      }
-
-    } catch (error) {
-      console.error("Authentication loading error:", error);
-      alert("Could not load your account: " + error.message);
+    if (!currentUser) {
+      showAuth();
     }
-
-  } else {
-    showScreen("intro");
-  }
-});
-
-/* =========================================
-   CUSTOM CURSOR
-========================================= */
-
-document.addEventListener("mousemove", e => {
-  const dot = $("cursorDot");
-  const ring = $("cursorRing");
-
-  if (dot) {
-    dot.style.left = e.clientX + "px";
-    dot.style.top = e.clientY + "px";
-  }
-
-  if (ring) {
-    ring.style.left = e.clientX + "px";
-    ring.style.top = e.clientY + "px";
-  }
-});
-
-/* =========================================
-   START EVERYTHING
-========================================= */
-
-makeParticles();
-startIntro();
+  }, 2200);
+}
