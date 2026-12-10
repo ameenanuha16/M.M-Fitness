@@ -203,3 +203,279 @@ h1 span,h2 span { color: var(--ice); }
   .task-form input:first-child { grid-column: auto; }
   .water-card,.calculator-card,.profile-card { padding: 23px; }
 }
+
+/* =====================================
+   M.M FITNESS — LUXURY 3D INTRO
+===================================== */
+
+.intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  min-height: 100vh;
+  background: #080d13;
+  color: #f4f6f8;
+  isolation: isolate;
+}
+
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 43%, #293846 0%, #111b25 34%, #080d13 75%);
+}
+
+.scene-grid {
+  position: absolute;
+  width: 150%;
+  height: 85%;
+  left: -25%;
+  bottom: -40%;
+  transform: rotateX(69deg);
+  transform-origin: top center;
+  background-image:
+    linear-gradient(rgba(178,213,231,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(178,213,231,.10) 1px, transparent 1px);
+  background-size: 85px 85px;
+  mask-image: linear-gradient(to bottom, transparent, black 35%, transparent);
+  animation: floorTravel 12s linear infinite;
+}
+
+.scene-floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -38%;
+  height: 75%;
+  transform: rotateX(70deg);
+  transform-origin: top center;
+  background: linear-gradient(180deg, rgba(116,168,196,.08), #080d13 75%);
+  border-top: 1px solid rgba(190,225,245,.2);
+  box-shadow: 0 -20px 80px rgba(108,176,215,.08);
+}
+
+.scene-wall {
+  position: absolute;
+  top: -10%;
+  height: 115%;
+  width: 34%;
+  border: 1px solid rgba(177,211,233,.08);
+  background: linear-gradient(90deg, rgba(255,255,255,.025), transparent);
+}
+
+.wall-left {
+  left: -17%;
+  transform: perspective(600px) rotateY(25deg);
+}
+
+.wall-right {
+  right: -17%;
+  transform: perspective(600px) rotateY(-25deg);
+}
+
+.scene-light {
+  position: absolute;
+  width: 30vw;
+  height: 70vh;
+  top: 5%;
+  filter: blur(75px);
+  opacity: .19;
+  pointer-events: none;
+}
+
+.light-one {
+  left: 15%;
+  background: #8ccce9;
+  transform: rotate(25deg);
+}
+
+.light-two {
+  right: 10%;
+  background: #557b9b;
+  transform: rotate(-25deg);
+}
+
+.brand-object {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  perspective: 900px;
+  animation: brandReveal 2s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.brand-metal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Sora, sans-serif;
+  font-size: clamp(6rem, 15vw, 13rem);
+  font-weight: 800;
+  letter-spacing: -.12em;
+  line-height: 1;
+  color: transparent;
+  background: linear-gradient(
+    145deg,
+    #ffffff 5%,
+    #a9b9c4 23%,
+    #f4f7f9 40%,
+    #526573 58%,
+    #e7edf1 77%,
+    #8999a5 95%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 22px 18px rgba(0,0,0,.65));
+  transform: rotateY(-13deg) rotateX(7deg);
+  animation: metalFloat 7s ease-in-out infinite;
+}
+
+.brand-dot {
+  color: #8ddcff;
+  margin: 0 .07em;
+}
+
+.brand-reflection {
+  height: 45px;
+  margin-top: -5px;
+  background: linear-gradient(to bottom, rgba(205,225,237,.18), transparent);
+  filter: blur(18px);
+  transform: scaleX(.75);
+}
+
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(22px, 4vw, 55px);
+  pointer-events: none;
+}
+
+.intro-topline,
+.intro-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #a6b5c0;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .19em;
+}
+
+.intro-topline span:first-child {
+  color: #f3f6f8;
+}
+
+.intro-copy {
+  max-width: 540px;
+  margin-top: auto;
+  margin-bottom: 6vh;
+  animation: copyReveal 1.5s .3s both;
+  pointer-events: auto;
+}
+
+.intro-copy .eyebrow {
+  color: #a9d9ee;
+  font-size: .65rem;
+  letter-spacing: .23em;
+}
+
+.intro-copy h1 {
+  font-size: clamp(3.5rem, 8vw, 7.2rem);
+  line-height: .98;
+  letter-spacing: -.08em;
+  font-weight: 700;
+  margin: 17px 0;
+  color: #f5f7f9;
+}
+
+.intro-copy h1 span {
+  color: #9bcfe7;
+}
+
+.intro-description {
+  max-width: 390px;
+  color: #aab9c5;
+  font-size: .94rem;
+  line-height: 1.8;
+}
+
+.intro-enter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+  min-width: 250px;
+  margin-top: 28px;
+  padding: 17px 20px;
+  border: 1px solid rgba(199,229,245,.48);
+  background: rgba(11,23,34,.72);
+  color: #eff8fc;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  backdrop-filter: blur(15px);
+  transition: .35s ease;
+}
+
+.intro-enter:hover {
+  background: #d6edf8;
+  color: #0a1721;
+  border-color: #d6edf8;
+  transform: translateY(-4px);
+  box-shadow: 0 15px 45px rgba(130,198,230,.2);
+}
+
+.enter-arrow {
+  font-size: 1.15rem;
+}
+
+.scene-caption {
+  position: absolute;
+  top: 52%;
+  color: rgba(204,224,236,.5);
+  font-size: .57rem;
+  letter-spacing: .2em;
+  writing-mode: vertical-rl;
+}
+
+.caption-left { left: 4%; }
+.caption-right { right: 4%; }
+
+@keyframes brandReveal {
+  from { opacity: 0; transform: translate(-50%,-40%) scale(.75); }
+  to { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
+
+@keyframes metalFloat {
+  0%,100% { transform: rotateY(-13deg) rotateX(7deg) translateY(0); }
+  50% { transform: rotateY(13deg) rotateX(-3deg) translateY(-12px); }
+}
+
+@keyframes copyReveal {
+  from { opacity: 0; transform: translateY(35px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floorTravel {
+  from { background-position: 0 0; }
+  to { background-position: 0 85px; }
+}
+
+@media(max-width:650px) {
+  .intro-overlay { padding: 23px; }
+  .intro-topline span:last-child,
+  .intro-footer span:last-child,
+  .scene-caption { display: none; }
+  .brand-object { top: 34%; }
+  .intro-copy { margin-bottom: 8vh; }
+  .intro-copy h1 { font-size: clamp(3.2rem, 15vw, 5rem); }
+  .intro-description { font-size: .83rem; }
+}
+
