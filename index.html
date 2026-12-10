@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
+  <title>M.M FITNESS | Your Fitness Journey</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- CURSOR AND BACKGROUND -->
+  <div id="cursorDot"></div>
+  <div id="cursorRing"></div>
+  <div class="ambient-bg"></div>
+  <div id="particles"></div>
+
+
+  <!-- CINEMATIC 3D INTRO -->
+  <section id="intro" class="intro-screen">
+
+    <canvas id="introCanvas"></canvas>
+
+    <div class="intro-glow"></div>
+    <div class="intro-grid"></div>
+
+    <div class="intro-content">
+
+      <p class="intro-topline">
+        THE FUTURE OF FITNESS BEGINS HERE
+      </p>
+
+      <div class="logo-stage">
+
+        <div class="logo-letters" aria-label="M.M FITNESS">
+          <span class="logo-letter" style="--i:0">M</span>
+          <span class="logo-dot" style="--i:1">.</span>
+          <span class="logo-letter" style="--i:2">M</span>
+        </div>
+
+        <div class="fitness-word">
+          <span style="--i:0">F</span>
+          <span style="--i:1">I</span>
+          <span style="--i:2">T</span>
+          <span style="--i:3">N</span>
+          <span style="--i:4">E</span>
+          <span style="--i:5">S</span>
+          <span style="--i:6">S</span>
+        </div>
+
+      </div>
+
+      <div class="tagline-reveal">
+        <span class="tagline-line"></span>
+        <p>YOUR FITNESS APP</p>
+        <span class="tagline-line"></span>
+      </div>
+
+      <p class="intro-subtitle">
+        Transform your body. Elevate your mindset.
+      </p>
+
+      <div class="intro-loader">
+
+        <div class="intro-loader-track">
+          <div id="loaderProgress"></div>
+        </div>
+
+        <p id="loadingText">
+          INITIALIZING YOUR EXPERIENCE...
+        </p>
+
+      </div>
+
+      <button id="enterApp" class="primary-btn intro-enter" hidden>
+        ENTER M.M FITNESS <span>→</span>
+      </button>
+
+    </div>
+
+    <div class="intro-bottom">
+      <span>STRENGTH</span>
+      <span>•</span>
+      <span>DISCIPLINE</span>
+      <span>•</span>
+      <span>EVOLUTION</span>
+    </div>
+
+  </section>
+
+
+  <!-- LOGIN AND SIGNUP -->
+  <main id="authScreen" class="auth-screen" hidden>
+
+    <div class="auth-decoration"></div>
+
+    <div class="auth-card">
+
+      <div class="small-logo">M<span>.</span>M FITNESS</div>
+
+      <p class="eyebrow">WELCOME TO YOUR NEXT LEVEL</p>
+
+      <h2>
+        Your journey<br>
+        <span>starts here.</span>
+      </h2>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="tab active" type="button">
+          Login
+        </button>
+
+        <button id="signupTab" class="tab" type="button">
+          Create account
+        </button>
+      </div>
+
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm">
+
+        <label>Email address</label>
+        <input id="loginEmail" type="email" placeholder="you@example.com" required>
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" required>
+
+        <button class="primary-btn full-btn" type="submit">
+          Login <span>→</span>
+        </button>
+
+        <p id="loginMessage" class="message"></p>
+
+      </form>
+
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" hidden>
+
+        <label>Your name</label>
+        <input id="signupName" type="text" placeholder="Your full name" required>
+
+        <label>Email address</label>
+        <input id="signupEmail" type="email" placeholder="you@example.com" required>
+
+        <label>Create password</label>
+        <input id="signupPassword" type="password" minlength="6" placeholder="At least 6 characters" required>
+
+        <button class="primary-btn full-btn" type="submit">
+          Create account <span>→</span>
+        </button>
+
+        <p id="signupMessage" class="message"></p>
+
+      </form>
+
+    </div>
+
+  </main>
+
+
+  <!-- ONBOARDING -->
+  <section id="onboardingScreen" class="onboarding-screen" hidden>
+
+    <div class="onboarding-card">
+
+      <p class="eyebrow">LET'S PERSONALIZE YOUR EXPERIENCE</p>
+
+      <h2>
+        Tell us about <span>yourself.</span>
+      </h2>
+
+      <form id="onboardingForm">
+
+        <label>Your name</label>
+        <input id="onboardingName" required placeholder="Your name">
+
+        <label>Age</label>
+        <input id="userAge" type="number" min="13" max="100" required placeholder="Your age">
+
+        <label>Height (cm)</label>
+        <input id="userHeight" type="number" min="50" max="250" required placeholder="Height in cm">
+
+        <label>Weight (kg)</label>
+        <input id="userWeight" type="number" min="20" max="300" required placeholder="Weight in kg">
+
+
+        <label>Choose your fitness space</label>
+
+        <div class="choice-grid">
+          <button type="button" class="choice-card" data-gender="women">
+            Women
+          </button>
+
+          <button type="button" class="choice-card" data-gender="men">
+            Men
+          </button>
+        </div>
+
+        <input id="selectedGender" type="hidden" required>
+
+
+        <label>Fitness level</label>
+
+        <select id="fitnessLevel" required>
+          <option value="">Select your level</option>
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+
+
+        <label>Your goal</label>
+
+        <select id="fitnessGoal" required>
+          <option value="">Choose your goal</option>
+          <option>Muscle gain</option>
+          <option>Bulk</option>
+          <option>Lean gain</option>
+          <option>Fat loss</option>
+          <option>Abs</option>
+          <option>Strength</option>
+          <option>Endurance</option>
+          <option>Flexibility</option>
+          <option>Cardio</option>
+        </select>
+
+
+        <label>Available equipment</label>
+
+        <select id="equipment" required>
+          <option value="">Select equipment</option>
+          <option>No equipment</option>
+          <option>Dumbbells</option>
+          <option>Resistance bands</option>
+          <option>Full gym</option>
+        </select>
+
+        <button class="primary-btn full-btn" type="submit">
+          Build my dashboard →
+        </button>
+
+        <p id="onboardingMessage" class="message"></p>
+
+      </form>
+
+    </div>
+
+  </section>
+
+
+  <!-- MAIN FITNESS APPLICATION -->
+  <section id="appScreen" class="app-screen" hidden>
+
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+
+      <div class="sidebar-brand">
+        <span>M.M</span> FITNESS
+      </div>
+
+      <div class="user-mini">
+
+        <div id="sidebarAvatar" class="avatar">M</div>
+
+        <div>
+          <strong id="sidebarUserName">Member</strong>
+          <small id="sidebarUserGoal">Your journey</small>
+        </div>
+
+      </div>
+
+
+      <nav>
+
+        <button class="nav-link active" data-view="dashboard">
+          ◈ Dashboard
+        </button>
+
+        <button class="nav-link" data-view="workouts">
+          ✧ Workouts
+        </button>
+
+        <button class="nav-link" data-view="progress">
+          ↗ Progress
+        </button>
+
+        <button class="nav-link" data-view="water">
+          ◉ Water tracker
+        </button>
+
+        <button class="nav-link" data-view="bmi">
+          ⌁ BMI calculator
+        </button>
+
+        <button class="nav-link" data-view="cycle">
+          ♡ Cycle tracker
+        </button>
+
+        <button class="nav-link" data-view="assistant">
+          ✦ Fitness assistant
+        </button>
+
+        <button class="nav-link" data-view="profile">
+          ◎ My profile
+        </button>
+
+      </nav>
+
+      <button id="logoutBtn" class="logout-btn">
+        ↗ Log out
+      </button>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+      <header class="topbar">
+
+        <button id="menuToggle" class="menu-toggle">
+          ☰
+        </button>
+
+        <div>
+          <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+
+        <div id="topbarAvatar" class="avatar">M</div>
+
+      </header>
+
+
+      <div class="content-wrap">
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboardView" class="content-view">
+
+          <div class="hero-panel">
+
+            <div>
+              <p class="eyebrow">WELCOME BACK</p>
+
+              <h1>
+                Let's move, <span id="welcomeName">Champion</span>.
+              </h1>
+
+              <p>
+                Small steps today. Stronger you tomorrow.
+              </p>
+            </div>
+
+            <div class="hero-symbol">
+              M<span>.</span>M
+            </div>
+
+          </div>
+
+
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <span>Workouts completed</span>
+              <strong id="workoutCount">0</strong>
+              <small>Your consistency</small>
+            </article>
+
+            <article class="stat-card">
+              <span>Water today</span>
+              <strong id="dashboardWater">0 ml</strong>
+              <small>Daily hydration</small>
+            </article>
+
+            <article class="stat-card">
+              <span>Your BMI</span>
+              <strong id="dashboardBMI">--</strong>
+              <small id="bmiStatus">Add your details</small>
+            </article>
+
+            <article class="stat-card">
+              <span>Fitness level</span>
+              <strong id="dashboardLevel">--</strong>
+              <small>Your current level</small>
+            </article>
+
+          </div>
+
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">YOUR DAILY ROUTINE</p>
+              <h2>Today's focus</h2>
+            </div>
+          </div>
+
+          <div id="todayWorkoutList" class="info-panel">
+            Choose a workout to begin your journey.
+          </div>
+
+        </section>
+
+
+        <!-- WORKOUTS -->
+        <section id="workoutsView" class="content-view" hidden>
+
+          <p class="eyebrow">MOVE WITH PURPOSE</p>
+          <h2>Workout library</h2>
+
+          <div class="filter-row">
+
+            <select id="workoutCategory">
+              <option value="All">All workouts</option>
+              <option>Strength</option>
+              <option>Cardio</option>
+              <option>Flexibility</option>
+            </select>
+
+            <select id="workoutDifficulty">
+              <option value="All">All levels</option>
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+            </select>
+
+          </div>
+
+          <div id="workoutLibrary" class="workout-grid"></div>
+
+
+          <div id="activeWorkout" class="info-panel" hidden>
+
+            <button id="closeWorkout" class="close-btn">
+              ✕
+            </button>
+
+            <p class="eyebrow">YOUR SELECTED SESSION</p>
+
+            <h2 id="activeWorkoutTitle"></h2>
+
+            <p id="activeWorkoutDetails"></p>
+
+            <button id="completeWorkoutBtn" class="primary-btn">
+              Mark workout complete ✓
+            </button>
+
+          </div>
+
+        </section>
+
+
+        <!-- PROGRESS -->
+        <section id="progressView" class="content-view" hidden>
+
+          <p class="eyebrow">EVERY STEP COUNTS</p>
+          <h2>Your progress</h2>
+
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <span>Completed workouts</span>
+              <strong id="progressWorkoutCount">0</strong>
+            </article>
+
+            <article class="stat-card">
+              <span>Current weight</span>
+              <strong id="progressWeight">--</strong>
+            </article>
+
+            <article class="stat-card">
+              <span>BMI</span>
+              <strong id="progressBMI">--</strong>
+            </article>
+
+          </div>
+
+          <div class="info-panel">
+            <h3>Workout history</h3>
+            <div id="workoutHistory">
+              No workouts completed yet.
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- WATER TRACKER -->
+        <section id="waterView" class="content-view" hidden>
+
+          <p class="eyebrow">STAY HYDRATED</p>
+          <h2>Water tracker</h2>
+
+          <div class="info-panel">
+
+            <h3 id="trackerWaterAmount">0 ml</h3>
+
+            <p>
+              Daily goal:
+              <span id="trackerWaterGoal">2000 ml</span>
+            </p>
+
+            <div class="progress-track">
+              <div id="trackerWaterProgress"></div>
+            </div>
+
+            <div class="water-actions">
+
+              <button class="water-add-btn" data-water="250">
+                +250 ml
+              </button>
+
+              <button class="water-add-btn" data-water="500">
+                +500 ml
+              </button>
+
+              <button id="resetWaterBtn" class="secondary-btn">
+                Reset today
+              </button>
+
+            </div>
+
+            <p id="waterAmount" hidden>0</p>
+            <p id="waterGoalText" hidden>2000</p>
+            <div id="waterProgress" hidden></div>
+            <button id="quickWaterBtn" hidden></button>
+
+          </div>
+
+        </section>
+
+
+        <!-- BMI CALCULATOR -->
+        <section id="bmiView" class="content-view" hidden>
+
+          <p class="eyebrow">UNDERSTAND YOUR NUMBERS</p>
+          <h2>BMI calculator</h2>
+
+          <form id="bmiForm" class="info-panel">
+
+            <label>Height (cm)</label>
+            <input id="bmiHeight" type="number" required>
+
+            <label>Weight (kg)</label>
+            <input id="bmiWeight" type="number" required>
+
+            <button class="primary-btn" type="submit">
+              Calculate BMI
+            </button>
+
+            <h2 id="bmiResult">--</h2>
+            <h3 id="bmiCategory"></h3>
+            <p id="bmiDescription"></p>
+
+          </form>
+
+        </section>
+
+
+        <!-- CYCLE TRACKER -->
+        <section id="cycleView" class="content-view" hidden>
+
+          <p class="eyebrow">WOMEN'S WELLNESS</p>
+          <h2>Cycle tracker</h2>
+
+          <form id="cycleForm" class="info-panel">
+
+            <label>Period start date</label>
+            <input id="periodStart" type="date" required>
+
+            <label>Period end date</label>
+            <input id="periodEnd" type="date" required>
+
+            <label>Average cycle length (days)</label>
+            <input id="cycleLength" type="number" min="20" max="45" value="28">
+
+            <button class="primary-btn" type="submit">
+              Save cycle details
+            </button>
+
+          </form>
+
+
+          <div class="info-panel">
+
+            <h3 id="cycleStatus">
+              Your cycle details will appear here.
+            </h3>
+
+            <p id="cycleNextDate"></p>
+
+            <div id="cycleHistory"></div>
+
+          </div>
+
+        </section>
+
+
+        <!-- FITNESS ASSISTANT -->
+        <section id="assistantView" class="content-view" hidden>
+
+          <p class="eyebrow">YOUR FITNESS COMPANION</p>
+          <h2>Fitness assistant</h2>
+
+          <div id="aiChatMessages" class="chat-box">
+
+            <div class="chat-message">
+              Hello! Ask me about workouts, hydration, or healthy habits.
+            </div>
+
+          </div>
+
+          <form id="aiChatForm" class="chat-form">
+
+            <input
+              id="aiMessageInput"
+              placeholder="Ask a fitness question..."
+              required
+            >
+
+            <button class="primary-btn">
+              Send
+            </button>
+
+          </form>
+
+          <p class="muted">
+            Demo assistant: responses are generated locally and are not medical advice.
+          </p>
+
+        </section>
+
+
+        <!-- PROFILE -->
+        <section id="profileView" class="content-view" hidden>
+
+          <p class="eyebrow">YOUR PERSONAL DETAILS</p>
+          <h2>My profile</h2>
+
+          <div class="info-panel">
+
+            <div id="profileAvatar" class="avatar large-avatar">
+              M
+            </div>
+
+            <p id="profileDisplayName"></p>
+            <p id="profileDisplayEmail"></p>
+
+            <form id="profileForm">
+
+              <label>Name</label>
+              <input id="profileName" required>
+
+              <label>Age</label>
+              <input id="profileAge" type="number">
+
+              <label>Height (cm)</label>
+              <input id="profileHeight" type="number">
+
+              <label>Weight (kg)</label>
+              <input id="profileWeight" type="number">
+
+              <label>Fitness goal</label>
+              <input id="profileGoal">
+
+              <label>Fitness level</label>
+              <input id="profileLevel">
+
+              <button class="primary-btn">
+                Save profile
+              </button>
+
+              <p id="profileMessage" class="message"></p>
+
+            </form>
+
+          </div>
+
+        </section>
+
+
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- MAIN JAVASCRIPT -->
+  <script type="module" src="script.js"></script>
+
+</body>
+</html>
