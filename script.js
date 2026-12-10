@@ -353,9 +353,10 @@ renderExercises();
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   if (!user) {
-    showOnly(authScreen);
-    setAuthMode(false);
-    return;
+  showOnly(intro);
+  return;
+}
+ 
   }
   const hasProfile = await loadMemberData(user);
   if (!memberProfile.name && user.displayName) memberProfile.name = user.displayName;
