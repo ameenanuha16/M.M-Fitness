@@ -4,7 +4,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAkxo3qCE35xyFEGxdUmgPZHaJzGzUxQGU",
+  apiKey: "YOUR_API_KEY",
   authDomain: "mm-fitness-7602a.firebaseapp.com",
   projectId: "mm-fitness-7602a",
   storageBucket: "mm-fitness-7602a.firebasestorage.app",
