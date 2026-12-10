@@ -3,14 +3,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+// IMPORTANT: Replace these example values with your Firebase project's
+// actual configuration from Firebase Console > Project settings > Your apps.
 const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
-  authDomain: "mm-fitness-7602a.firebaseapp.com",
-  projectId: "mm-fitness-7602a",
-  storageBucket: "mm-fitness-7602a.firebasestorage.app",
-  messagingSenderId: "423869261060",
-  appId: "1:423869261060:web:fa718114b43bed71cb5c51",
-  measurementId: "G-ZV276BK4FR"
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
