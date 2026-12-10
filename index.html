@@ -4,9 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07111f">
-  <meta name="description" content="M.M FITNESS - Your personal fitness and wellness companion.">
-  <title>M.M FITNESS | Your Fitness Universe</title>
+  <meta name="theme-color" content="#071426">
+  <meta name="description" content="M.M FITNESS — Your personal fitness and wellness companion.">
+
+  <title>M.M FITNESS | Your Fitness Journey</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,1027 +21,1211 @@
   <!-- INTRO SCREEN -->
   <section id="introScreen" class="screen intro-screen">
     <div class="intro-glow"></div>
-    <div class="intro-particles"></div>
 
     <div class="intro-content">
-      <div class="logo-3d" id="introLogo">
-        <span>M.M</span>
+      <div class="intro-logo-wrap">
+        <div class="intro-logo" id="introLogo">M.M</div>
       </div>
 
-      <p class="intro-small">WELCOME TO YOUR FITNESS UNIVERSE</p>
+      <p class="intro-label">YOUR PERSONAL FITNESS EXPERIENCE</p>
+
       <h1>M.M <span>FITNESS</span></h1>
+
       <p class="intro-description">
-        Train smarter. Feel stronger. Become unstoppable.
+        Build strength. Create balance. Become your best self.
       </p>
 
-      <div class="intro-loader">
-        <div class="loader-line"></div>
-      </div>
+      <button class="primary-btn" id="introStartBtn" type="button">
+        Begin Your Journey <span>→</span>
+      </button>
+
+      <p class="intro-footer">TRAIN SMART. LIVE STRONG.</p>
     </div>
   </section>
 
+
   <!-- AUTHENTICATION SCREEN -->
   <section id="authScreen" class="screen auth-screen hidden">
-    <div class="auth-background"></div>
-
-    <div class="auth-brand">
-      <div class="brand-symbol">M.M</div>
-      <h1>M.M FITNESS</h1>
-      <p>Your journey. Your strength. Your transformation.</p>
-    </div>
+    <div class="auth-decoration"></div>
 
     <div class="auth-card">
-      <div class="auth-heading">
-        <span class="eyebrow">WELCOME BACK</span>
-        <h2 id="authTitle">Sign in</h2>
-        <p id="authSubtitle">Continue your fitness journey.</p>
-      </div>
+      <div class="brand-mark">M.M <span>FITNESS</span></div>
+
+      <p class="eyebrow">WELCOME TO YOUR FITNESS SPACE</p>
+      <h1 id="authTitle">Welcome Back</h1>
+
+      <p id="authSubtitle">
+        Sign in to continue your fitness journey.
+      </p>
 
       <form id="authForm">
-        <label for="authName" id="authNameLabel" class="hidden">Full name</label>
-        <input id="authName" type="text" placeholder="Full name" class="hidden">
 
-        <label for="authEmail">Email address</label>
-        <input id="authEmail" type="email" placeholder="Enter your email" required>
+        <div class="form-group" id="authNameGroup">
+          <label for="authName">Full Name</label>
+          <input
+            type="text"
+            id="authName"
+            placeholder="Enter your name"
+            autocomplete="name"
+          >
+        </div>
 
-        <label for="authPassword">Password</label>
-        <input id="authPassword" type="password" placeholder="Enter your password" required>
+        <div class="form-group">
+          <label for="authEmail">Email Address</label>
+          <input
+            type="email"
+            id="authEmail"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          >
+        </div>
 
-        <button type="submit" id="authSubmit" class="primary-btn">Sign In</button>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input
+            type="password"
+            id="authPassword"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+            minlength="6"
+          >
+        </div>
+
+        <button type="submit" class="primary-btn full-btn" id="authSubmit">
+          Sign In
+        </button>
+
       </form>
 
-      <button type="button" id="forgotPasswordBtn" class="text-btn">
+      <button type="button" class="text-btn" id="forgotPasswordBtn">
         Forgot password?
       </button>
 
       <p class="auth-switch">
         <span id="authSwitchText">Don't have an account?</span>
-        <button type="button" id="authToggleBtn" class="text-btn">Create account</button>
+        <button type="button" id="authToggleBtn" class="text-btn">
+          Create Account
+        </button>
       </p>
 
-      <p id="authMessage" class="message" aria-live="polite"></p>
+      <p id="authMessage" class="form-message" aria-live="polite"></p>
     </div>
   </section>
 
-  <!-- ONBOARDING -->
+
+  <!-- ONBOARDING SCREEN -->
   <section id="onboardingScreen" class="screen onboarding-screen hidden">
-    <div class="onboarding-container">
-      <div class="onboarding-heading">
-        <span class="eyebrow">LET'S GET TO KNOW YOU</span>
-        <h1>Build your fitness profile</h1>
-        <p>Tell us about your goals so your fitness space can be personalised.</p>
-      </div>
+
+    <div class="onboarding-card">
+      <p class="eyebrow">LET'S PERSONALIZE YOUR EXPERIENCE</p>
+
+      <h1>Tell us about yourself.</h1>
+
+      <p>
+        Your answers help us suggest suitable workouts and wellness routines.
+      </p>
 
       <form id="onboardingForm">
 
-        <div class="form-section">
-          <h3>01. Choose your fitness space</h3>
-          <div class="gender-options">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="profileName">Full Name</label>
+            <input type="text" id="profileName" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profileAge">Age</label>
+            <input type="number" id="profileAge" min="13" max="100" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profileHeight">Height (cm)</label>
+            <input type="number" id="profileHeight" min="100" max="250" required>
+          </div>
+
+          <div class="form-group">
+            <label for="profileWeight">Weight (kg)</label>
+            <input type="number" id="profileWeight" min="25" max="300" step="0.1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="fitnessGoal">Fitness Goal</label>
+            <select id="fitnessGoal" required>
+              <option value="">Choose your goal</option>
+              <option value="muscle">Muscle Gain</option>
+              <option value="bulk">Bulking</option>
+              <option value="lean">Lean Gain</option>
+              <option value="fatloss">Fat Loss</option>
+              <option value="abs">Core & Abs</option>
+              <option value="strength">Strength</option>
+              <option value="endurance">Endurance</option>
+              <option value="flexibility">Flexibility</option>
+              <option value="cardio">Cardio Fitness</option>
+              <option value="general">General Fitness</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fitnessLevel">Fitness Experience</label>
+            <select id="fitnessLevel" required>
+              <option value="">Choose your level</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="equipment">Available Equipment</label>
+            <select id="equipment" required>
+              <option value="">Choose equipment</option>
+              <option value="none">No Equipment</option>
+              <option value="home">Basic Home Equipment</option>
+              <option value="gym">Full Gym Equipment</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="activityLevel">Daily Activity</label>
+            <select id="activityLevel" required>
+              <option value="">Choose activity level</option>
+              <option value="low">Mostly Sitting</option>
+              <option value="moderate">Moderately Active</option>
+              <option value="high">Very Active</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="trainingPreference">Training Preference</label>
+            <select id="trainingPreference" required>
+              <option value="">Choose preference</option>
+              <option value="home">Home Workouts</option>
+              <option value="gym">Gym Workouts</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dietPreference">Food Preference</label>
+            <select id="dietPreference" required>
+              <option value="">Choose food preference</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="nonvegetarian">Non-Vegetarian</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="vegan">Vegan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="foodAllergies">Food Allergies / Restrictions</label>
+            <input
+              type="text"
+              id="foodAllergies"
+              placeholder="Enter allergies or type None"
+            >
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label>Choose Your Fitness Space</label>
+
+          <div class="choice-grid">
             <label class="choice-card">
-              <input type="radio" name="gender" value="Women" required>
-              <span class="choice-content">
-                <span class="choice-icon">♀</span>
-                <strong>Women's Space</strong>
-                <small>Fitness, wellness and strength</small>
-              </span>
+              <input type="radio" name="fitnessSpace" value="women" required>
+              <span>Women's Space</span>
+              <small>Fitness, strength and wellness</small>
             </label>
 
             <label class="choice-card">
-              <input type="radio" name="gender" value="Men" required>
-              <span class="choice-content">
-                <span class="choice-icon">♂</span>
-                <strong>Men's Space</strong>
-                <small>Strength, performance and fitness</small>
-              </span>
+              <input type="radio" name="fitnessSpace" value="men" required>
+              <span>Men's Space</span>
+              <small>Strength, performance and fitness</small>
             </label>
           </div>
         </div>
 
-        <div class="form-section">
-          <h3>02. Personal information</h3>
-
-          <div class="form-grid">
-            <div>
-              <label for="profileName">Full name</label>
-              <input id="profileName" type="text" placeholder="Your name" required>
-            </div>
-
-            <div>
-              <label for="profileAge">Age</label>
-              <input id="profileAge" type="number" min="13" max="100" placeholder="Age" required>
-            </div>
-
-            <div>
-              <label for="profileHeight">Height (cm)</label>
-              <input id="profileHeight" type="number" min="80" max="250" placeholder="Height" required>
-            </div>
-
-            <div>
-              <label for="profileWeight">Weight (kg)</label>
-              <input id="profileWeight" type="number" min="20" max="350" step="0.1" placeholder="Weight" required>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-section">
-          <h3>03. Your fitness goals</h3>
-
-          <label for="fitnessGoal">What is your main goal?</label>
-          <select id="fitnessGoal" required>
-            <option value="">Select your goal</option>
-            <option value="Muscle gain">Muscle gain</option>
-            <option value="Bulk">Healthy bulk</option>
-            <option value="Lean gain">Lean muscle gain</option>
-            <option value="Fat loss">Fat loss</option>
-            <option value="Abs">Core and abs strength</option>
-            <option value="Strength">Overall strength</option>
-            <option value="Endurance">Endurance</option>
-            <option value="Flexibility">Flexibility</option>
-            <option value="Cardio">Cardio fitness</option>
-            <option value="General fitness">General fitness</option>
-          </select>
-
-          <div class="form-grid">
-            <div>
-              <label for="fitnessLevel">Current fitness level</label>
-              <select id="fitnessLevel" required>
-                <option value="">Choose level</option>
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="equipment">Available equipment</label>
-              <select id="equipment" required>
-                <option value="">Choose equipment</option>
-                <option value="Gym">Full gym</option>
-                <option value="Home equipment">Home equipment</option>
-                <option value="Dumbbells">Dumbbells</option>
-                <option value="Bodyweight">No equipment</option>
-              </select>
-            </div>
-          </div>
-
-          <label for="activityLevel">Daily activity level</label>
-          <select id="activityLevel" required>
-            <option value="">Select activity</option>
-            <option value="Low">Mostly sitting</option>
-            <option value="Moderate">Moderately active</option>
-            <option value="High">Very active</option>
-          </select>
-
-          <label for="trainingPreference">Preferred workout style</label>
-          <select id="trainingPreference" required>
-            <option value="">Choose preference</option>
-            <option value="Strength training">Strength training</option>
-            <option value="Cardio">Cardio</option>
-            <option value="Yoga">Yoga</option>
-            <option value="Mixed">Combination of workouts</option>
-          </select>
-        </div>
-
-        <div class="form-section">
-          <h3>04. Nutrition preferences</h3>
-
-          <label for="dietPreference">Food preference</label>
-          <select id="dietPreference" required>
-            <option value="">Select food preference</option>
-            <option value="Vegetarian">Vegetarian</option>
-            <option value="Non-vegetarian">Non-vegetarian</option>
-            <option value="Eggetarian">Eggetarian</option>
-            <option value="Vegan">Vegan</option>
-          </select>
-
-          <label for="foodAllergies">Food allergies or restrictions</label>
-          <textarea id="foodAllergies" rows="3" placeholder="Mention any allergies or restrictions. Write None if not applicable."></textarea>
-        </div>
-
-        <div id="womenWellnessSection" class="form-section hidden">
-          <h3>05. Women's wellness preferences</h3>
-          <p class="form-note">
-            These questions are optional. They are for wellness personalisation, not diagnosis.
-          </p>
-
-          <label for="womenWellness">Would you like women's wellness information?</label>
+        <div id="womenWellnessSection" class="form-group hidden">
+          <label for="womenWellness">Would you like women's wellness features?</label>
           <select id="womenWellness">
-            <option value="No">No, thank you</option>
-            <option value="Yes">Yes</option>
+            <option value="no">No, thank you</option>
+            <option value="yes">Yes, show me wellness features</option>
           </select>
 
-          <label for="womenCondition">Would you like information about any of these topics?</label>
+          <label for="womenCondition">Optional wellness information</label>
           <select id="womenCondition">
-            <option value="None">None / Prefer not to say</option>
-            <option value="PCOS">PCOS information</option>
-            <option value="PCOD">PCOD information</option>
-            <option value="Both">Both PCOS and PCOD information</option>
+            <option value="none">Prefer not to say / None</option>
+            <option value="pcos">PCOS</option>
+            <option value="pcod">PCOD</option>
+            <option value="other">Other / Not sure</option>
           </select>
 
-          <label for="cyclePreference">Would you like optional cycle-aware workout suggestions?</label>
+          <label for="cyclePreference">Cycle Tracking</label>
           <select id="cyclePreference">
-            <option value="No">No</option>
-            <option value="Yes">Yes</option>
+            <option value="no">Do not track</option>
+            <option value="yes">I want to track my cycle</option>
           </select>
+
+          <small>
+            This information is optional. It is not used to diagnose any medical condition.
+          </small>
         </div>
 
-        <div class="form-section plan-consent">
-          <h3>06. Your personalised plan</h3>
-          <p>Would you like M.M FITNESS to create a suggested workout and nutrition plan using your answers?</p>
+        <div class="form-group plan-consent">
+          <label>Would you like M.M FITNESS to prepare a suggested fitness plan?</label>
 
-          <div class="consent-options">
-            <label>
-              <input type="radio" name="createPlan" value="yes" required>
-              <span>Yes, create my plan</span>
-            </label>
+          <label>
+            <input type="radio" name="createPlan" value="yes" required>
+            Yes, create my suggested plan
+          </label>
 
-            <label>
-              <input type="radio" name="createPlan" value="no">
-              <span>No, I just want to explore</span>
-            </label>
-          </div>
+          <label>
+            <input type="radio" name="createPlan" value="no">
+            No, I want to explore first
+          </label>
         </div>
 
         <button type="submit" class="primary-btn full-btn">
-          Complete My Profile
+          Save & Continue →
         </button>
-        <p id="onboardingMessage" class="message" aria-live="polite"></p>
+
+        <p id="onboardingMessage" class="form-message" aria-live="polite"></p>
+
       </form>
     </div>
   </section>
 
-  <!-- MAIN APPLICATION -->
-  <div id="appScreen" class="app-screen hidden">
 
+  <!-- MAIN APPLICATION -->
+  <section id="appScreen" class="app-screen hidden">
+
+    <!-- SIDEBAR -->
     <aside id="sidebar" class="sidebar">
+
       <div class="sidebar-brand">
-        <div class="brand-symbol">M.M</div>
+        <div class="brand-icon">M.M</div>
         <div>
           <strong>M.M FITNESS</strong>
-          <small>YOUR FITNESS UNIVERSE</small>
+          <small>YOUR FITNESS SPACE</small>
         </div>
       </div>
 
-      <div class="sidebar-user">
-        <div class="user-avatar" id="sidebarAvatar">M</div>
+      <div class="sidebar-profile">
+        <div class="avatar" id="sidebarAvatar">M</div>
         <div>
-          <strong id="sidebarUserName">Welcome</strong>
-          <small id="sidebarUserSpace">Fitness member</small>
+          <strong id="sidebarUserName">Member</strong>
+          <small id="sidebarUserSpace">Fitness Member</small>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <p class="nav-label">MAIN MENU</p>
 
-        <button class="nav-link active" data-section="dashboardSection">⌂ Dashboard</button>
-        <button class="nav-link" data-section="fitnessSection">✦ My Fitness Space</button>
-        <button class="nav-link" data-section="workoutsSection">▣ Workouts</button>
-        <button class="nav-link" data-section="timetableSection">◷ Gym Timetable</button>
-        <button class="nav-link" data-section="videosSection">▷ Exercise Videos</button>
+        <p class="nav-heading">MAIN MENU</p>
 
-        <p class="nav-label">HEALTH & WELLNESS</p>
+        <button class="nav-link active" data-section="dashboardSection">
+          <span>⌂</span> Dashboard
+        </button>
 
-        <button class="nav-link" data-section="nutritionSection">◈ Nutrition Planner</button>
-        <button class="nav-link" data-section="remindersSection">♧ Reminders</button>
-        <button class="nav-link" data-section="waterSection">◉ Water Tracker</button>
-        <button class="nav-link" data-section="progressSection">↗ Progress & History</button>
-        <button class="nav-link" data-section="bmiSection">▤ BMI Calculator</button>
-        <button class="nav-link" data-section="cycleSection" id="cycleNavLink">♡ Cycle Wellness</button>
+        <button class="nav-link" data-section="fitnessSection">
+          <span>✦</span> My Fitness Space
+        </button>
 
-        <p class="nav-label">PERSONAL</p>
+        <button class="nav-link" data-section="workoutsSection">
+          <span>▣</span> Workouts
+        </button>
 
-        <button class="nav-link" data-section="assistantSection">✧ Fitness Assistant</button>
-        <button class="nav-link" data-section="profileSection">⚙ My Profile</button>
+        <button class="nav-link" data-section="videosSection">
+          <span>▶</span> Exercise Videos
+        </button>
+
+        <button class="nav-link" data-section="timetableSection">
+          <span>◷</span> Gym Timetable
+        </button>
+
+        <button class="nav-link" data-section="nutritionSection">
+          <span>◇</span> Nutrition
+        </button>
+
+        <p class="nav-heading">HEALTH & TRACKING</p>
+
+        <button class="nav-link" data-section="remindersSection">
+          <span>♧</span> Reminders
+        </button>
+
+        <button class="nav-link" data-section="waterSection">
+          <span>◉</span> Water Tracker
+        </button>
+
+        <button class="nav-link" data-section="bmiSection">
+          <span>⌁</span> BMI Calculator
+        </button>
+
+        <button class="nav-link" data-section="progressSection">
+          <span>↗</span> My Progress
+        </button>
+
+        <button class="nav-link hidden" id="cycleNavLink" data-section="cycleSection">
+          <span>♡</span> Women's Wellness
+        </button>
+
+        <p class="nav-heading">PERSONAL</p>
+
+        <button class="nav-link" data-section="assistantSection">
+          <span>✧</span> Fitness Assistant
+        </button>
+
+        <button class="nav-link" data-section="profileSection">
+          <span>◎</span> My Profile
+        </button>
+
       </nav>
 
-      <div class="sidebar-bottom">
-        <button id="logoutBtn" class="logout-btn">↪ Sign Out</button>
-      </div>
+      <button id="logoutBtn" class="logout-btn" type="button">
+        ↪ Sign Out
+      </button>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
       <header class="topbar">
-        <button id="menuToggle" class="menu-toggle" aria-label="Open menu">☰</button>
-        <div>
-          <span class="topbar-label">YOUR PERSONAL FITNESS SPACE</span>
+        <button id="menuToggle" class="menu-toggle" type="button" aria-label="Toggle menu">
+          ☰
+        </button>
+
+        <div class="topbar-heading">
+          <p class="eyebrow">YOUR PERSONAL FITNESS SPACE</p>
           <h2 id="pageTitle">Dashboard</h2>
         </div>
-        <div class="topbar-actions">
-          <span id="todayDate"></span>
-          <div class="topbar-avatar" id="topbarAvatar">M</div>
+
+        <div class="topbar-user">
+          <span id="topbarUserName">Member</span>
+          <div class="avatar small-avatar" id="topbarAvatar">M</div>
         </div>
       </header>
 
+
       <!-- DASHBOARD -->
-      <section id="dashboardSection" class="content-section active-section">
+      <section id="dashboardSection" class="content-section active">
+
         <div class="welcome-banner">
           <div>
-            <span class="eyebrow">WELCOME TO M.M FITNESS</span>
-            <h1>Let's get stronger, <span id="welcomeName">Champion</span>.</h1>
-            <p>Your journey is unique. Make today count.</p>
-            <button class="primary-btn" data-go="workoutsSection">Explore Workouts</button>
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>Hello, <span id="welcomeName">Member</span>!</h1>
+            <p>Your next level starts with the choices you make today.</p>
+            <p id="todayDate"></p>
           </div>
-          <div class="banner-art">
-            <div class="banner-orbit"></div>
-            <div class="banner-mark">M.M</div>
-          </div>
-        </div>
 
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">YOUR OVERVIEW</span>
-            <h2>Fitness at a glance</h2>
-          </div>
+          <div class="welcome-decoration">M.M</div>
         </div>
 
         <div class="stats-grid">
-          <article class="stat-card">
-            <span class="stat-icon">◷</span>
-            <p>Today's workout</p>
-            <h3 id="todayWorkout">Not scheduled</h3>
-            <small>Your daily movement</small>
-          </article>
 
           <article class="stat-card">
             <span class="stat-icon">◉</span>
-            <p>Water intake</p>
-            <h3 id="dashboardWater">0 ml</h3>
-            <small>Today's progress</small>
+            <p>Water Intake</p>
+            <h2 id="dashboardWater">0 ml</h2>
+            <small>Today's intake</small>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-icon">✦</span>
+            <p>Fitness Goal</p>
+            <h2 id="dashboardGoal">Not set</h2>
+            <small>Your current goal</small>
           </article>
 
           <article class="stat-card">
             <span class="stat-icon">↗</span>
-            <p>Current goal</p>
-            <h3 id="dashboardGoal">General fitness</h3>
-            <small>Your fitness direction</small>
+            <p>Experience</p>
+            <h2 id="dashboardLevel">Beginner</h2>
+            <small>Your fitness level</small>
           </article>
 
-          <article class="stat-card">
-            <span class="stat-icon">♡</span>
-            <p>Fitness level</p>
-            <h3 id="dashboardLevel">Beginner</h3>
-            <small>Keep progressing</small>
-          </article>
         </div>
 
         <div class="dashboard-grid">
-          <article class="panel-card">
+
+          <article class="panel">
             <div class="panel-heading">
               <div>
-                <span class="eyebrow">YOUR PLAN</span>
-                <h3>Today's schedule</h3>
+                <p class="eyebrow">YOUR ROUTINE</p>
+                <h3>Today's Schedule</h3>
               </div>
-              <button class="text-btn" data-go="timetableSection">View timetable</button>
             </div>
-            <div id="dashboardSchedule" class="schedule-preview">
-              <p>Your schedule will appear here.</p>
+
+            <div id="dashboardSchedule" class="schedule-content">
+              <p>Your saved timetable will appear here.</p>
             </div>
+
+            <button class="secondary-btn" data-go="timetableSection">
+              Manage Timetable →
+            </button>
           </article>
 
-          <article class="panel-card">
+          <article class="panel">
             <div class="panel-heading">
               <div>
-                <span class="eyebrow">DAILY MOTIVATION</span>
-                <h3>A little reminder</h3>
+                <p class="eyebrow">DAILY MOVEMENT</p>
+                <h3>Today's Workout</h3>
               </div>
             </div>
-            <p class="motivation-text">
-              Progress is built through consistency, patience and small steps.
-            </p>
+
+            <div id="todayWorkout">
+              <p>Your suggested workout will appear here.</p>
+            </div>
+
+            <button class="secondary-btn" data-go="workoutsSection">
+              Explore Workouts →
+            </button>
           </article>
+
         </div>
+
       </section>
+
 
       <!-- FITNESS SPACE -->
       <section id="fitnessSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">PERSONALISED EXPERIENCE</span>
-            <h1 id="fitnessSpaceTitle">Your Fitness Space</h1>
-            <p id="fitnessSpaceDescription">A space designed around your goals.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">YOUR PERSONAL FITNESS AREA</p>
+          <h1 id="fitnessSpaceTitle">My Fitness Space</h1>
+          <p id="fitnessSpaceDescription">
+            Your personal space for building strength and healthy habits.
+          </p>
         </div>
 
-        <div class="fitness-hero panel-card">
-          <span class="eyebrow">YOUR FITNESS JOURNEY</span>
-          <h2 id="fitnessHeroTitle">Build strength at your pace.</h2>
+        <div class="fitness-hero">
+          <p class="eyebrow">YOUR NEXT LEVEL</p>
+          <h2 id="fitnessHeroTitle">Build a stronger you.</h2>
           <p id="fitnessHeroDescription">
-            Explore workouts, nutrition guidance and wellness tools.
+            Discover workouts and routines designed around your goals.
           </p>
         </div>
 
         <div id="womenSpaceContent" class="space-content hidden">
-          <div class="section-heading">
-            <div>
-              <h2>Women's fitness and wellness</h2>
-              <p>Explore strength, yoga, mobility and general wellness.</p>
-            </div>
-          </div>
+
+          <h2>Women's Fitness & Wellness</h2>
 
           <div class="feature-grid">
+
             <article class="feature-card">
-              <h3>Strength Training</h3>
-              <p>Build strength with workouts suitable for your level.</p>
-              <button class="text-btn" data-go="workoutsSection">Explore workouts →</button>
+              <h3>Strength & Fitness</h3>
+              <p>Explore strength, cardio and flexibility routines.</p>
+              <button class="secondary-btn" data-go="workoutsSection">Explore Workouts</button>
             </article>
 
             <article class="feature-card">
-              <h3>Yoga & Flexibility</h3>
-              <p>Explore gentle movement, flexibility and relaxation.</p>
-              <button class="text-btn" data-go="videosSection">Explore videos →</button>
+              <h3>Yoga & Mobility</h3>
+              <p>Discover gentle yoga, breathing and mobility practices.</p>
+              <button class="secondary-btn" data-go="videosSection">View Videos</button>
             </article>
 
             <article class="feature-card">
               <h3>PCOS Information</h3>
-              <p>Learn general information about PCOS and wellness.</p>
-              <div id="pcosInfo" class="wellness-info">
-                PCOS is a hormonal condition. Information here is educational and is not a diagnosis or treatment plan.
-              </div>
+              <p>Learn general wellness information and exercise considerations related to PCOS.</p>
+              <a href="https://www.who.int/" target="_blank" rel="noopener noreferrer">Learn More ↗</a>
             </article>
 
             <article class="feature-card">
               <h3>PCOD Information</h3>
-              <p>Explore general educational information about PCOD.</p>
-              <div id="pcodInfo" class="wellness-info">
-                Learn about the topic and discuss personal symptoms or concerns with a qualified healthcare professional.
-              </div>
+              <p>Explore general educational information about PCOD and healthy habits.</p>
+              <a href="https://www.nhs.uk/" target="_blank" rel="noopener noreferrer">Learn More ↗</a>
             </article>
+
           </div>
+
+          <p class="notice">
+            Fitness suggestions are general information, not medical treatment.
+            Consult a qualified healthcare professional for personal medical advice.
+          </p>
+
         </div>
 
         <div id="menSpaceContent" class="space-content hidden">
-          <div class="section-heading">
-            <div>
-              <h2>Men's fitness and performance</h2>
-              <p>Explore strength, muscle development, cardio and mobility.</p>
-            </div>
-          </div>
+
+          <h2>Men's Fitness & Performance</h2>
 
           <div class="feature-grid">
+
             <article class="feature-card">
               <h3>Muscle Building</h3>
-              <p>Explore progressive strength training and recovery.</p>
-              <button class="text-btn" data-go="workoutsSection">Explore workouts →</button>
+              <p>Explore progressive strength and resistance training.</p>
+              <button class="secondary-btn" data-go="workoutsSection">Explore Workouts</button>
             </article>
 
             <article class="feature-card">
-              <h3>Core & Abs</h3>
-              <p>Build core strength with level-appropriate exercises.</p>
-              <button class="text-btn" data-go="videosSection">Explore videos →</button>
+              <h3>Strength Training</h3>
+              <p>Build a consistent routine around your strength goals.</p>
+              <button class="secondary-btn" data-go="workoutsSection">Start Training</button>
             </article>
 
             <article class="feature-card">
               <h3>Cardio & Endurance</h3>
-              <p>Improve general cardiovascular fitness at your pace.</p>
-              <button class="text-btn" data-go="workoutsSection">Explore workouts →</button>
+              <p>Improve stamina with suitable cardio activities.</p>
+              <button class="secondary-btn" data-go="videosSection">View Videos</button>
             </article>
+
+            <article class="feature-card">
+              <h3>Flexibility</h3>
+              <p>Include mobility and recovery in your routine.</p>
+              <button class="secondary-btn" data-go="videosSection">Explore Mobility</button>
+            </article>
+
           </div>
+
         </div>
+
       </section>
+
 
       <!-- WORKOUTS -->
       <section id="workoutsSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">MOVE WITH PURPOSE</span>
-            <h1>Your Workout Library</h1>
-            <p>Choose a workout that matches your goals and experience.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">MOVE WITH PURPOSE</p>
+          <h1>Workout Library</h1>
+          <p>Find exercises that match your goals and experience.</p>
         </div>
 
-        <div class="filter-bar">
-          <div>
-            <label for="workoutCategory">Workout category</label>
+        <div class="filter-row">
+
+          <div class="form-group">
+            <label for="workoutCategory">Workout Category</label>
             <select id="workoutCategory">
-              <option value="all">All workouts</option>
+              <option value="all">All Categories</option>
               <option value="strength">Strength</option>
               <option value="cardio">Cardio</option>
-              <option value="abs">Abs & Core</option>
-              <option value="yoga">Yoga</option>
-              <option value="flexibility">Flexibility</option>
+              <option value="abs">Core & Abs</option>
+              <option value="yoga">Yoga & Flexibility</option>
+              <option value="legs">Legs</option>
+              <option value="upper">Upper Body</option>
             </select>
           </div>
 
-          <div>
+          <div class="form-group">
             <label for="workoutDifficulty">Difficulty</label>
             <select id="workoutDifficulty">
-              <option value="all">All levels</option>
-              <option value="Beginner">Beginner</option>
-              <option value="Intermediate">Intermediate</option>
-              <option value="Advanced">Advanced</option>
+              <option value="all">All Levels</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
             </select>
           </div>
+
         </div>
 
-        <div id="workoutLibrary" class="workout-grid"></div>
+        <div id="workoutLibrary" class="workout-grid">
+          <p>Loading your workout library...</p>
+        </div>
 
-        <div id="activeWorkout" class="panel-card hidden">
+        <div id="activeWorkout" class="panel hidden">
+
           <div class="panel-heading">
             <div>
-              <span class="eyebrow">YOUR SESSION</span>
+              <p class="eyebrow">YOUR SELECTED SESSION</p>
               <h2 id="activeWorkoutTitle">Workout</h2>
             </div>
-            <button id="closeWorkoutBtn" class="secondary-btn">Close</button>
+
+            <button type="button" id="closeWorkoutBtn" class="icon-btn" aria-label="Close workout">
+              ✕
+            </button>
           </div>
+
           <div id="activeWorkoutExercises"></div>
-          <button id="completeWorkoutBtn" class="primary-btn">Complete Workout</button>
+
+          <button type="button" id="completeWorkoutBtn" class="primary-btn">
+            Complete Workout
+          </button>
+
         </div>
+
       </section>
 
-      <!-- TIMETABLE -->
-      <section id="timetableSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">STAY CONSISTENT</span>
-            <h1>My Gym Timetable</h1>
-            <p>Set your preferred gym days and training time.</p>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <form id="timetableForm">
-            <label>Select your training days</label>
-            <div class="day-selector">
-              <label><input type="checkbox" name="gymDays" value="Monday"> Monday</label>
-              <label><input type="checkbox" name="gymDays" value="Tuesday"> Tuesday</label>
-              <label><input type="checkbox" name="gymDays" value="Wednesday"> Wednesday</label>
-              <label><input type="checkbox" name="gymDays" value="Thursday"> Thursday</label>
-              <label><input type="checkbox" name="gymDays" value="Friday"> Friday</label>
-              <label><input type="checkbox" name="gymDays" value="Saturday"> Saturday</label>
-              <label><input type="checkbox" name="gymDays" value="Sunday"> Sunday</label>
-            </div>
-
-            <div class="form-grid">
-              <div>
-                <label for="gymTime">Preferred gym time</label>
-                <input type="time" id="gymTime" required>
-              </div>
-              <div>
-                <label for="gymDuration">Workout duration</label>
-                <select id="gymDuration">
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60" selected>60 minutes</option>
-                  <option value="90">90 minutes</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" class="primary-btn">Save My Timetable</button>
-          </form>
-          <div id="savedTimetable" class="saved-list"></div>
-        </div>
-      </section>
 
       <!-- EXERCISE VIDEOS -->
       <section id="videosSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">LEARN THE RIGHT FORM</span>
-            <h1>Exercise Video Library</h1>
-            <p>Each exercise has one selected demonstration video.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">LEARN THE MOVEMENT</p>
+          <h1>Exercise Videos</h1>
+          <p>Watch demonstrations to understand exercise form and technique.</p>
         </div>
 
-        <div class="video-notice">
-          <strong>One exercise. One demonstration.</strong>
-          <p>Every exercise will have one carefully selected video to help you understand its movement and form.</p>
+        <div class="notice">
+          Always begin with a suitable warm-up. Choose a demonstration appropriate
+          for your ability and stop if you experience pain.
         </div>
 
-        <div id="videoLibrary" class="video-grid"></div>
+        <div id="videoLibrary" class="video-grid">
+          <p>Loading exercise videos...</p>
+        </div>
+
       </section>
 
-      <!-- NUTRITION -->
-      <section id="nutritionSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">FUEL YOUR BODY</span>
-            <h1>Nutrition Planner</h1>
-            <p>Build balanced eating habits around your daily routine.</p>
-          </div>
+
+      <!-- TIMETABLE -->
+      <section id="timetableSection" class="content-section">
+
+        <div class="section-intro">
+          <p class="eyebrow">CONSISTENCY BUILDS RESULTS</p>
+          <h1>My Gym Timetable</h1>
+          <p>Set your preferred training days and time.</p>
         </div>
 
-        <div class="nutrition-summary panel-card">
-          <h3>Your nutrition preferences</h3>
-          <p id="nutritionPreferenceText">Your food preferences will appear here.</p>
-          <p id="nutritionGoalText"></p>
-        </div>
+        <div class="panel">
 
-        <div class="section-heading">
-          <div>
-            <h2>Daily meal timetable</h2>
-            <p>Suggested meal structure. Adjust portions to your needs.</p>
-          </div>
-        </div>
+          <form id="timetableForm">
 
-        <div id="mealTimetable" class="meal-grid">
-          <article class="meal-card">
-            <span>07:30 AM</span>
-            <h3>Breakfast</h3>
-            <p id="breakfastSuggestion">Balanced breakfast options.</p>
-          </article>
+            <div class="form-group">
+              <label>Choose Your Gym Days</label>
 
-          <article class="meal-card">
-            <span>01:00 PM</span>
-            <h3>Lunch</h3>
-            <p id="lunchSuggestion">A balanced lunch.</p>
-          </article>
-
-          <article class="meal-card">
-            <span>04:30 PM</span>
-            <h3>Evening snack</h3>
-            <p id="snackSuggestion">A nourishing snack.</p>
-          </article>
-
-          <article class="meal-card">
-            <span>08:00 PM</span>
-            <h3>Dinner</h3>
-            <p id="dinnerSuggestion">A balanced dinner.</p>
-          </article>
-        </div>
-
-        <div class="section-heading">
-          <div>
-            <h2>Workout nutrition</h2>
-            <p>Food ideas before and after exercise.</p>
-          </div>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="eyebrow">BEFORE YOUR WORKOUT</span>
-            <h3>Pre-workout food</h3>
-            <div id="preWorkoutFood">
-              <p>Banana, oats, toast or another comfortable carbohydrate-rich snack.</p>
-            </div>
-          </article>
-
-          <article class="feature-card">
-            <span class="eyebrow">AFTER YOUR WORKOUT</span>
-            <h3>Post-workout food</h3>
-            <div id="postWorkoutFood">
-              <p>A balanced meal with protein and carbohydrates.</p>
-            </div>
-          </article>
-        </div>
-
-        <div class="panel-card">
-          <h3>Protein and food guidance</h3>
-          <p id="proteinSuggestion">
-            Protein needs vary with age, activity, goals and health. Choose balanced food sources and seek professional advice for individual needs.
-          </p>
-          <p class="form-note">
-            Supplements are optional. This planner is general educational guidance, not a medical diet prescription.
-          </p>
-        </div>
-      </section>
-
-      <!-- REMINDERS -->
-      <section id="remindersSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">BUILD HEALTHY ROUTINES</span>
-            <h1>My Reminders</h1>
-            <p>Choose which reminders you want to receive.</p>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <form id="reminderForm">
-            <div class="setting-row">
-              <div>
-                <h3>Gym reminders</h3>
-                <p>Remind me about my scheduled workout.</p>
+              <div class="days-grid">
+                <label><input type="checkbox" name="gymDays" value="Monday"> Monday</label>
+                <label><input type="checkbox" name="gymDays" value="Tuesday"> Tuesday</label>
+                <label><input type="checkbox" name="gymDays" value="Wednesday"> Wednesday</label>
+                <label><input type="checkbox" name="gymDays" value="Thursday"> Thursday</label>
+                <label><input type="checkbox" name="gymDays" value="Friday"> Friday</label>
+                <label><input type="checkbox" name="gymDays" value="Saturday"> Saturday</label>
+                <label><input type="checkbox" name="gymDays" value="Sunday"> Sunday</label>
               </div>
-              <input type="checkbox" id="gymReminder">
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <h3>Meal reminders</h3>
-                <p>Remind me about my meal timetable.</p>
-              </div>
-              <input type="checkbox" id="mealReminder">
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <h3>Water reminders</h3>
-                <p>Remind me to drink water during my selected hours.</p>
-              </div>
-              <input type="checkbox" id="waterReminder">
             </div>
 
             <div class="form-grid">
-              <div>
-                <label for="reminderStart">Wake-up time</label>
+
+              <div class="form-group">
+                <label for="gymTime">Preferred Gym Time</label>
+                <input type="time" id="gymTime" required>
+              </div>
+
+              <div class="form-group">
+                <label for="gymDuration">Workout Duration</label>
+                <select id="gymDuration" required>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">60 minutes</option>
+                  <option value="75">75 minutes</option>
+                  <option value="90">90 minutes</option>
+                </select>
+              </div>
+
+            </div>
+
+            <button type="submit" class="primary-btn">Save My Timetable</button>
+
+          </form>
+
+        </div>
+
+        <div class="panel">
+          <h3>My Saved Schedule</h3>
+          <div id="savedTimetable">
+            <p>No timetable saved yet.</p>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- NUTRITION -->
+      <section id="nutritionSection" class="content-section">
+
+        <div class="section-intro">
+          <p class="eyebrow">FUEL YOUR BODY</p>
+          <h1>Nutrition & Food Guide</h1>
+          <p>Build balanced eating habits that support your activity and goals.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Your Nutrition Preferences</h3>
+          <p id="nutritionPreferenceText">Your food preference will appear here.</p>
+          <p id="nutritionGoalText">Your fitness goal will appear here.</p>
+        </div>
+
+        <div class="meal-grid">
+
+          <article class="meal-card">
+            <span>☀</span>
+            <h3>Breakfast</h3>
+            <p id="breakfastSuggestion">Your breakfast suggestion will appear here.</p>
+          </article>
+
+          <article class="meal-card">
+            <span>◷</span>
+            <h3>Lunch</h3>
+            <p id="lunchSuggestion">Your lunch suggestion will appear here.</p>
+          </article>
+
+          <article class="meal-card">
+            <span>◇</span>
+            <h3>Evening Snack</h3>
+            <p id="snackSuggestion">Your snack suggestion will appear here.</p>
+          </article>
+
+          <article class="meal-card">
+            <span>☾</span>
+            <h3>Dinner</h3>
+            <p id="dinnerSuggestion">Your dinner suggestion will appear here.</p>
+          </article>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+          <article class="panel">
+            <p class="eyebrow">BEFORE TRAINING</p>
+            <h3>Pre-Workout Food</h3>
+            <p id="preWorkoutFood">
+              Choose a suitable snack or meal before exercise.
+            </p>
+          </article>
+
+          <article class="panel">
+            <p class="eyebrow">AFTER TRAINING</p>
+            <h3>Post-Workout Food</h3>
+            <p id="postWorkoutFood">
+              Include a balanced meal after your workout.
+            </p>
+          </article>
+
+        </div>
+
+        <div class="panel">
+          <p class="eyebrow">PROTEIN & RECOVERY</p>
+          <h3>Protein Suggestions</h3>
+          <p id="proteinSuggestion">
+            Protein suggestions will be based on your food preference.
+          </p>
+
+          <p class="notice">
+            Food suggestions are general guidance. Individual protein needs vary
+            with health, activity, age and other factors. Supplements are optional.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- REMINDERS -->
+      <section id="remindersSection" class="content-section">
+
+        <div class="section-intro">
+          <p class="eyebrow">STAY CONSISTENT</p>
+          <h1>Notifications & Reminders</h1>
+          <p>Set reminders for your routine. Notifications require your permission.</p>
+        </div>
+
+        <div class="panel">
+
+          <form id="reminderForm">
+
+            <div class="reminder-option">
+              <label>
+                <input type="checkbox" id="gymReminder">
+                Gym / Workout Reminder
+              </label>
+            </div>
+
+            <div class="reminder-option">
+              <label>
+                <input type="checkbox" id="mealReminder">
+                Meal Reminder
+              </label>
+            </div>
+
+            <div class="reminder-option">
+              <label>
+                <input type="checkbox" id="waterReminder">
+                Water Reminder
+              </label>
+            </div>
+
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="reminderStart">Reminder Start Time</label>
                 <input type="time" id="reminderStart" value="07:00">
               </div>
-              <div>
-                <label for="reminderEnd">End reminders</label>
+
+              <div class="form-group">
+                <label for="reminderEnd">Reminder End Time</label>
                 <input type="time" id="reminderEnd" value="22:00">
               </div>
-              <div>
-                <label for="waterInterval">Water reminder interval</label>
+
+              <div class="form-group">
+                <label for="waterInterval">Water Reminder Interval</label>
                 <select id="waterInterval">
                   <option value="30">Every 30 minutes</option>
-                  <option value="60" selected>Every 60 minutes</option>
+                  <option value="60">Every 1 hour</option>
                   <option value="90">Every 90 minutes</option>
                   <option value="120">Every 2 hours</option>
                 </select>
               </div>
+
             </div>
 
-            <button type="button" id="notificationPermissionBtn" class="secondary-btn">
-              Enable Browser Notifications
-            </button>
+            <button type="submit" class="primary-btn">Save Reminders</button>
 
-            <button type="submit" class="primary-btn">Save Reminder Settings</button>
-            <p id="reminderStatus" class="message" aria-live="polite"></p>
           </form>
 
-          <p class="form-note">
-            Reminders run while the app is open. Notifications while the app is completely closed require additional background notification setup.
+          <button type="button" id="notificationPermissionBtn" class="secondary-btn">
+            Allow Browser Notifications
+          </button>
+
+          <p id="reminderStatus" class="form-message" aria-live="polite"></p>
+
+          <p class="notice">
+            Reminders in this version work while the app is open. Notifications
+            after closing the app require additional background notification setup.
           </p>
+
         </div>
+
       </section>
+
 
       <!-- WATER TRACKER -->
       <section id="waterSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">STAY HYDRATED</span>
-            <h1>Water Tracker</h1>
-            <p>Keep track of your daily water intake.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">HYDRATION MATTERS</p>
+          <h1>Water Tracker</h1>
+          <p>Track your daily water intake.</p>
         </div>
 
-        <div class="water-panel panel-card">
-          <div class="water-visual">
-            <div class="water-circle">
-              <span id="waterPercentage">0%</span>
-              <small>Daily progress</small>
-            </div>
+        <div class="water-panel panel">
+
+          <div class="water-circle">
+            <h2 id="waterPercentage">0%</h2>
+            <p>Daily Goal</p>
           </div>
 
-          <div class="water-details">
-            <h2 id="waterAmount">0 ml</h2>
-            <p id="waterTargetText">Daily target: 2000 ml</p>
+          <h3 id="waterAmount">0 ml</h3>
+          <p id="waterTargetText">Target: 2000 ml</p>
 
-            <div class="water-progress">
-              <div id="waterProgressBar" class="water-progress-fill"></div>
-            </div>
-
-            <div class="water-controls">
-              <button type="button" class="secondary-btn water-add-btn" data-water="150">+150 ml</button>
-              <button type="button" class="secondary-btn water-add-btn" data-water="250">+250 ml</button>
-              <button type="button" class="secondary-btn water-add-btn" data-water="500">+500 ml</button>
-            </div>
-
-            <div class="form-grid">
-              <div>
-                <label for="customWater">Custom amount (ml)</label>
-                <input id="customWater" type="number" min="1" placeholder="Enter ml">
-              </div>
-              <div class="form-action">
-                <button type="button" id="addCustomWater" class="primary-btn">Add Water</button>
-              </div>
-            </div>
-
-            <label for="waterTarget">Daily target (ml)</label>
-            <input id="waterTarget" type="number" min="250" max="6000" value="2000">
-            <button type="button" id="saveWaterTarget" class="secondary-btn">Update Target</button>
-
-            <button type="button" id="resetWaterBtn" class="text-btn">Reset today's intake</button>
+          <div class="progress-track">
+            <div id="waterProgressBar" class="progress-fill"></div>
           </div>
+
+          <h3>Add Water</h3>
+
+          <div class="water-buttons">
+            <button type="button" class="secondary-btn" data-water="150">+150 ml</button>
+            <button type="button" class="secondary-btn" data-water="250">+250 ml</button>
+            <button type="button" class="secondary-btn" data-water="500">+500 ml</button>
+          </div>
+
+          <div class="form-group">
+            <label for="customWater">Custom Amount (ml)</label>
+            <input type="number" id="customWater" min="1" placeholder="Enter amount">
+            <button type="button" id="addCustomWater" class="primary-btn">
+              Add Water
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label for="waterTarget">Daily Water Target (ml)</label>
+            <input type="number" id="waterTarget" min="500" max="10000" value="2000">
+            <button type="button" id="saveWaterTarget" class="secondary-btn">
+              Save Target
+            </button>
+          </div>
+
+          <button type="button" id="resetWaterBtn" class="text-btn">
+            Reset Today's Intake
+          </button>
+
+          <p class="notice">
+            Hydration needs differ between individuals and depend on activity,
+            climate and health. Your target is adjustable and is not medical advice.
+          </p>
+
         </div>
 
-        <p class="form-note">
-          Hydration needs vary with activity, climate and health. Your target is adjustable and is not a medical prescription.
-        </p>
       </section>
+
 
       <!-- PROGRESS -->
       <section id="progressSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">EVERY STEP COUNTS</span>
-            <h1>Progress & History</h1>
-            <p>Celebrate your consistency and completed workouts.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">SMALL STEPS. REAL PROGRESS.</p>
+          <h1>My Progress</h1>
+          <p>Keep track of your activity and personal history.</p>
         </div>
 
         <div class="stats-grid">
+
           <article class="stat-card">
-            <p>Completed workouts</p>
-            <h3 id="completedWorkoutCount">0</h3>
+            <p>Completed Workouts</p>
+            <h2 id="completedWorkoutCount">0</h2>
           </article>
+
           <article class="stat-card">
-            <p>Current weight</p>
-            <h3 id="progressWeight">-- kg</h3>
+            <p>Current Weight</p>
+            <h2 id="progressWeight">-- kg</h2>
           </article>
+
           <article class="stat-card">
-            <p>Water today</p>
-            <h3 id="progressWater">0 ml</h3>
+            <p>Water Intake</p>
+            <h2 id="progressWater">0 ml</h2>
           </article>
+
         </div>
 
-        <div class="panel-card">
-          <h3>Weight history</h3>
+        <div class="panel">
+          <h3>Update Weight</h3>
+
           <form id="weightForm">
-            <label for="newWeight">Record your weight (kg)</label>
-            <input id="newWeight" type="number" min="20" max="350" step="0.1" required>
+            <div class="form-group">
+              <label for="newWeight">Current Weight (kg)</label>
+              <input type="number" id="newWeight" min="25" max="300" step="0.1" required>
+            </div>
+
             <button type="submit" class="primary-btn">Save Weight</button>
           </form>
-          <div id="weightHistory" class="history-list"></div>
+
+          <div id="weightHistory">
+            <p>Your weight history will appear here.</p>
+          </div>
         </div>
 
-        <div class="panel-card">
-          <h3>Workout history</h3>
-          <div id="workoutHistory" class="history-list">
+        <div class="panel">
+          <h3>Workout History</h3>
+          <div id="workoutHistory">
             <p>Your completed workouts will appear here.</p>
           </div>
         </div>
+
       </section>
 
-      <!-- BMI -->
+
+      <!-- BMI CALCULATOR -->
       <section id="bmiSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">BODY MEASUREMENTS</span>
-            <h1>BMI Calculator</h1>
-            <p>Calculate your body mass index using your height and weight.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">UNDERSTAND YOUR NUMBERS</p>
+          <h1>BMI Calculator</h1>
+          <p>Calculate your Body Mass Index using height and weight.</p>
         </div>
 
-        <div class="panel-card calculator-card">
+        <div class="panel">
+
           <form id="bmiForm">
+
             <div class="form-grid">
-              <div>
+
+              <div class="form-group">
                 <label for="bmiHeight">Height (cm)</label>
-                <input id="bmiHeight" type="number" min="80" max="250" required>
+                <input type="number" id="bmiHeight" min="100" max="250" required>
               </div>
-              <div>
+
+              <div class="form-group">
                 <label for="bmiWeight">Weight (kg)</label>
-                <input id="bmiWeight" type="number" min="20" max="350" step="0.1" required>
+                <input type="number" id="bmiWeight" min="25" max="300" step="0.1" required>
               </div>
+
             </div>
+
             <button type="submit" class="primary-btn">Calculate BMI</button>
+
           </form>
 
-          <div id="bmiResult" class="result-card hidden">
-            <span>Your BMI</span>
+          <div id="bmiResult" class="bmi-result hidden">
+            <p>Your BMI</p>
             <h2 id="bmiValue">--</h2>
-            <p id="bmiCategory"></p>
+            <p id="bmiCategory">--</p>
           </div>
 
-          <p class="form-note">
-            BMI is a screening measure, not a diagnosis. Interpretation differs for children, teenagers, pregnancy and some other circumstances.
+          <p class="notice">
+            BMI is a screening measure, not a diagnosis. It does not directly
+            measure body fat or distinguish muscle from fat. Adult BMI categories
+            may not apply to children, teenagers or pregnancy.
           </p>
+
         </div>
+
       </section>
 
-      <!-- CYCLE WELLNESS -->
+
+      <!-- WOMEN'S WELLNESS -->
       <section id="cycleSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">OPTIONAL WELLNESS TOOL</span>
-            <h1>Cycle Wellness</h1>
-            <p>Record cycle dates if you choose to use this feature.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">OPTIONAL WELLNESS TRACKING</p>
+          <h1>Women's Wellness</h1>
+          <p>Record cycle dates if you choose to use this feature.</p>
         </div>
 
-        <div class="panel-card">
-          <p class="form-note">
-            This is an optional personal tracking feature. Cycle predictions are estimates and should not be used for contraception or medical diagnosis.
-          </p>
+        <div class="panel">
 
           <form id="cycleForm">
-            <label for="periodStart">Period start date</label>
-            <input type="date" id="periodStart">
 
-            <label for="periodEnd">Period end date</label>
-            <input type="date" id="periodEnd">
+            <div class="form-group">
+              <label for="periodStart">Period Start Date</label>
+              <input type="date" id="periodStart">
+            </div>
 
-            <button type="submit" class="primary-btn">Save Cycle Details</button>
+            <div class="form-group">
+              <label for="periodEnd">Period End Date</label>
+              <input type="date" id="periodEnd">
+            </div>
+
+            <button type="submit" class="primary-btn">
+              Save Cycle Information
+            </button>
+
           </form>
 
-          <div id="cycleResult" class="result-card"></div>
+          <div id="cycleResult" class="form-message" aria-live="polite"></div>
 
-          <div class="feature-card">
-            <h3>Rest day option</h3>
-            <p>You can choose gentle movement or a rest day whenever you need it.</p>
-            <button type="button" id="cycleRestDayBtn" class="secondary-btn">
-              Choose Rest Day
-            </button>
-          </div>
+          <button type="button" id="cycleRestDayBtn" class="secondary-btn">
+            Mark Today as a Rest Day
+          </button>
+
+          <p class="notice">
+            Cycle dates and symptoms can vary. Predictions are estimates only and
+            should not be used for contraception or medical decisions. You can
+            skip this feature at any time.
+          </p>
+
         </div>
+
       </section>
+
 
       <!-- FITNESS ASSISTANT -->
       <section id="assistantSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">YOUR FITNESS COMPANION</span>
-            <h1>Fitness Assistant</h1>
-            <p>Ask questions about workouts, food habits and fitness routines.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">YOUR FITNESS COMPANION</p>
+          <h1>Fitness Assistant</h1>
+          <p>Explore helpful fitness guidance and common questions.</p>
         </div>
 
-        <div class="assistant-panel panel-card">
-          <div class="assistant-header">
-            <div class="assistant-avatar">M.M</div>
-            <div>
-              <h3>M.M Fitness Assistant</h3>
-              <small>Fitness support</small>
-            </div>
-          </div>
+        <div class="panel chat-panel">
 
-          <div id="chatMessages" class="chat-messages">
-            <div class="chat-message bot-message">
-              Hello! Welcome to M.M FITNESS. What would you like help with today?
+          <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="chat-bubble assistant-message">
+              Hello! Welcome to M.M FITNESS. Ask me about workouts, nutrition,
+              hydration or building a consistent routine.
             </div>
           </div>
 
           <form id="chatForm" class="chat-form">
-            <input id="chatInput" type="text" placeholder="Ask your fitness question..." autocomplete="off">
+            <input
+              type="text"
+              id="chatInput"
+              placeholder="Ask a fitness question..."
+              autocomplete="off"
+              required
+            >
             <button type="submit" class="primary-btn">Send</button>
           </form>
 
-          <p class="form-note">
-            The assistant interface needs a secure backend connection for live AI responses. Do not put private API keys in this website's JavaScript.
+          <p class="notice">
+            This version provides basic built-in guidance. A live AI assistant
+            requires a secure backend connection.
           </p>
+
         </div>
+
       </section>
+
 
       <!-- PROFILE -->
       <section id="profileSection" class="content-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">YOUR ACCOUNT</span>
-            <h1>My Profile</h1>
-            <p>View and update your personal fitness details.</p>
-          </div>
+
+        <div class="section-intro">
+          <p class="eyebrow">YOUR PERSONAL DETAILS</p>
+          <h1>My Profile</h1>
+          <p>Review and update your fitness information.</p>
         </div>
 
-        <div class="panel-card">
+        <div class="panel">
+
           <form id="profileForm">
+
             <div class="form-grid">
-              <div>
-                <label for="editName">Name</label>
-                <input id="editName" type="text">
+
+              <div class="form-group">
+                <label for="editName">Full Name</label>
+                <input type="text" id="editName" required>
               </div>
-              <div>
+
+              <div class="form-group">
                 <label for="editAge">Age</label>
-                <input id="editAge" type="number" min="13" max="100">
+                <input type="number" id="editAge" min="13" max="100">
               </div>
-              <div>
+
+              <div class="form-group">
                 <label for="editHeight">Height (cm)</label>
-                <input id="editHeight" type="number" min="80" max="250">
+                <input type="number" id="editHeight" min="100" max="250">
               </div>
-              <div>
+
+              <div class="form-group">
                 <label for="editWeight">Weight (kg)</label>
-                <input id="editWeight" type="number" min="20" max="350" step="0.1">
+                <input type="number" id="editWeight" min="25" max="300" step="0.1">
               </div>
+
+              <div class="form-group">
+                <label for="editGoal">Fitness Goal</label>
+                <select id="editGoal">
+                  <option value="muscle">Muscle Gain</option>
+                  <option value="bulk">Bulking</option>
+                  <option value="lean">Lean Gain</option>
+                  <option value="fatloss">Fat Loss</option>
+                  <option value="abs">Core & Abs</option>
+                  <option value="strength">Strength</option>
+                  <option value="endurance">Endurance</option>
+                  <option value="flexibility">Flexibility</option>
+                  <option value="cardio">Cardio Fitness</option>
+                  <option value="general">General Fitness</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="editLevel">Fitness Level</label>
+                <select id="editLevel">
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+
             </div>
 
-            <label for="editGoal">Fitness goal</label>
-            <select id="editGoal">
-              <option value="Muscle gain">Muscle gain</option>
-              <option value="Bulk">Healthy bulk</option>
-              <option value="Lean gain">Lean muscle gain</option>
-              <option value="Fat loss">Fat loss</option>
-              <option value="Abs">Core and abs strength</option>
-              <option value="Strength">Overall strength</option>
-              <option value="Endurance">Endurance</option>
-              <option value="Flexibility">Flexibility</option>
-              <option value="Cardio">Cardio fitness</option>
-              <option value="General fitness">General fitness</option>
-            </select>
+            <button type="submit" class="primary-btn">Update Profile</button>
 
-            <label for="editLevel">Fitness level</label>
-            <select id="editLevel">
-              <option value="Beginner">Beginner</option>
-              <option value="Intermediate">Intermediate</option>
-              <option value="Advanced">Advanced</option>
-            </select>
+            <p id="profileMessage" class="form-message" aria-live="polite"></p>
 
-            <button type="submit" class="primary-btn">Save Profile Changes</button>
-            <p id="profileMessage" class="message" aria-live="polite"></p>
           </form>
+
         </div>
+
       </section>
 
       <footer class="app-footer">
-        <p>© 2026 M.M FITNESS. Train smarter. Live stronger.</p>
+        <p>© 2026 M.M FITNESS. TRAIN SMART. LIVE STRONG.</p>
       </footer>
 
     </main>
-  </div>
 
+  </section>
+
+
+  <!-- TOAST NOTIFICATIONS -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+
+  <!-- JAVASCRIPT -->
   <script type="module" src="script.js"></script>
+
 </body>
 </html>
